@@ -1,0 +1,5 @@
+{
+  "name": "Arabic Video Studio",
+  "description": "Local-first offline Arabic video editor and studio with multi-track timeline, live synced preview, procedural audio mastering, karaoke subtitles, color grading, and crash-safe MP4 export.",
+  "requestFramePermissions": []
+}

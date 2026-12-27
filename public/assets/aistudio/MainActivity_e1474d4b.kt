@@ -1,0 +1,9080 @@
+package com.arabicvideostudio.app
+
+import android.app.Activity
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.ContentValues
+import android.content.Context
+import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.graphics.BitmapFactory
+import android.os.Build
+import android.os.IBinder
+import android.graphics.Bitmap
+import android.graphics.Color as AndroidColor
+import android.graphics.Matrix
+import android.media.MediaMetadataRetriever
+import android.media.MediaCodecList
+import android.media.MediaFormat
+import android.media.MediaPlayer
+import android.os.Environment
+import android.os.StatFs
+import android.provider.MediaStore
+import android.provider.OpenableColumns
+import android.net.Uri
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.util.LruCache
+import android.text.Spannable
+import android.text.SpannableString
+import android.text.style.BackgroundColorSpan
+import android.text.style.ForegroundColorSpan
+import android.widget.MediaController
+import android.widget.VideoView
+import android.view.WindowManager
+import java.io.File
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
+import androidx.core.content.FileProvider
+import androidx.documentfile.provider.DocumentFile
+import androidx.activity.compose.setContent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.AccountTree
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Movie
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Send
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Backup
+import androidx.compose.material.icons.filled.Restore
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.Subtitles
+import androidx.compose.material.icons.filled.FileUpload
+import androidx.compose.material.icons.filled.FileDownload
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.LibraryMusic
+import androidx.compose.material.icons.filled.RecordVoiceOver
+import androidx.compose.material.icons.filled.LightMode
+import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material.icons.filled.ContentCut
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.RestartAlt
+import androidx.compose.material.icons.filled.Speed
+import androidx.compose.material.icons.filled.AspectRatio
+import androidx.compose.material.icons.filled.BrandingWatermark
+import androidx.compose.material.icons.filled.Timeline
+import androidx.compose.material.icons.filled.SmartDisplay
+import androidx.compose.material.icons.filled.AddPhotoAlternate
+import androidx.compose.material.icons.filled.VideoLibrary
+import androidx.compose.material.icons.filled.FactCheck
+import androidx.compose.material.icons.filled.DoneAll
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Lightbulb
+import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material.icons.filled.Collections
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Save
+import androidx.compose.material.icons.filled.ContentPaste
+import androidx.compose.material.icons.filled.CloudOff
+import androidx.compose.material.icons.filled.Storage
+import androidx.compose.material.icons.filled.LinkOff
+import androidx.compose.material.icons.filled.FolderOpen
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Help
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Archive
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.LockOpen
+import androidx.compose.material.icons.filled.Merge
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.media3.common.C
+import androidx.media3.common.audio.AudioProcessor
+import androidx.media3.common.audio.BaseAudioProcessor
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MimeTypes
+import androidx.media3.common.OverlaySettings
+import androidx.media3.common.audio.ChannelMixingAudioProcessor
+import androidx.media3.common.audio.ChannelMixingMatrix
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.effect.BitmapOverlay
+import androidx.media3.effect.MatrixTransformation
+import androidx.media3.effect.OverlayEffect
+import androidx.media3.effect.Brightness
+import androidx.media3.effect.Contrast
+import androidx.media3.effect.HslAdjustment
+import androidx.media3.effect.Presentation
+import androidx.media3.effect.StaticOverlaySettings
+import androidx.media3.effect.TextOverlay
+import androidx.media3.transformer.Composition
+import androidx.media3.transformer.DefaultEncoderFactory
+import androidx.media3.transformer.EditedMediaItem
+import androidx.media3.transformer.EditedMediaItemSequence
+import androidx.media3.transformer.Effects
+import androidx.media3.transformer.ExportException
+import androidx.media3.transformer.ExportResult
+import androidx.media3.transformer.ProgressHolder
+import androidx.media3.transformer.Transformer
+import androidx.media3.transformer.VideoEncoderSettings
+import org.json.JSONArray
+import org.json.JSONObject
+import java.util.Locale
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.UUID
+import java.util.concurrent.Executors
+import kotlin.math.max
+import kotlin.math.min
+
+// ---------------------------------------------------------------------------
+// Data model. New fields always have defaults so projects saved by older
+// versions keep loading (opt* parsing below).
+// ---------------------------------------------------------------------------
+
+data class Scene(
+    val id: String = UUID.randomUUID().toString(),
+    val title: String = "مشهد جديد",
+    val duration: Int = 8,
+    val imagePrompt: String = "",
+    val videoPrompt: String = "",
+    val notes: String = "",
+    val imageUri: String = "",
+    val videoUri: String = "",
+    val preferredMedia: String = "video",
+    // Stage 5: none | zoom_in | zoom_out | pan_left | pan_right | ken_burns
+    val motion: String = "none",
+    // Stage 5: cut | fade  (fade = fade to/from black; Media3 has no
+    // crossfade/dissolve transition between items)
+    val transition: String = "cut",
+    // 1.1 scene filters: brightness -1..1, contrast 0..2, saturation 0..2
+    val brightness: Float = 0f,
+    val contrast: Float = 1f,
+    val saturation: Float = 1f,
+    // 2.0 real editing: video trim start, scene audio, image focus point
+    val trimStartSec: Float = 0f,
+    val videoVolume: Float = 1f,
+    val muteVideoAudio: Boolean = false,
+    val focusX: Float = 0.5f,
+    val focusY: Float = 0.5f,
+    val status: String = "قيد التخطيط",
+    // 2.3: colour label (none|gold|green|blue|red|purple) + lock.
+    // Locked scenes cannot be deleted, moved or duration-changed.
+    val colorLabel: String = "none",
+    val locked: Boolean = false,
+    // 3.3 per-scene voice: narration text + character preset override
+    val voiceText: String = "",
+    val voicePreset: String = "",
+    // 3.4 generation state machine (empty = migrate from legacy status)
+    val genState: String = "",
+    val genPlatform: String = "",
+    val genSentAt: Long = 0L,
+    // 3.5 references + style lock (defaulted; old saves keep loading)
+    val needsCharacter: Boolean = false,
+    val refCharacterUri: String = "",
+    val refPlaceUri: String = "",
+    val refStyleUri: String = "",
+    val genSeed: String = "",
+    val genModel: String = "",
+    val genAspect: String = "",
+    val genDurationSec: Int = 0,
+    // 3.6 clip quality + regenerate + clip history (defaulted JSON/text;
+    // old saves keep loading, quality is stale-guarded by clip URI)
+    val clipQualityJson: String = "",
+    val clipHistoryJson: String = "",
+    val regenReasonKind: String = "",
+    val regenReason: String = "",
+    // 3.8 richer local motion (defaulted; old saves keep old behaviour)
+    val motionEasing: String = "linear",
+    val motionIntensity: Float = 1f,
+    val motionSpeed: Float = 1f,
+    val motionParallax: Float = 0f,
+    val motionHandheld: Float = 0f,
+    val motionAtmosphere: String = "none"
+)
+
+data class VideoProject(
+    val id: String = UUID.randomUUID().toString(),
+    val title: String,
+    val platform: String = "YouTube 16:9",
+    val style: String = "سينمائي واقعي",
+    val narration: String = "",
+    val narrationAudioUri: String = "",
+    val musicAudioUri: String = "",
+    val narrationVolume: Float = 1f,
+    val musicVolume: Float = 1f,
+    // Stage 7: audio studio
+    val narrationOffsetSec: Int = 0,
+    val musicOffsetSec: Int = 0,
+    val ducking: Boolean = false,
+    // Stage 8: subtitles
+    val subtitlesSrt: String = "",
+    val subtitleBurnIn: Boolean = false,
+    val subtitleScale: Float = 1f,
+    val subtitleColor: String = "white",
+    val subtitleBackground: Boolean = true,
+    // Stage 9: export settings
+    val resolution: String = "720",
+    val fps: Int = 24,
+    val bitrateMbps: Int = 4, // 0 = encoder default
+    val frameLayout: String = "crop", // crop | fit | stretch
+    // 1.1 audio fades (seconds, 0 = off)
+    val narrationFadeInSec: Float = 0f,
+    val narrationFadeOutSec: Float = 0f,
+    val musicFadeInSec: Float = 0f,
+    val musicFadeOutSec: Float = 2f,
+    // 1.1 watermark/logo overlay
+    val watermarkUri: String = "",
+    val watermarkPosition: String = "bottom_end", // top_start|top_end|bottom_start|bottom_end|center
+    val watermarkOpacity: Float = 0.85f,
+    val watermarkScale: Float = 0.22f,
+    // Stage 11: optional BYOK provider fields, stored locally only.
+    // The app never sends them anywhere; generation stays external.
+    val aiEndpoint: String = "",
+    val aiModel: String = "",
+    val aiKey: String = "",
+    val scenes: List<Scene> = emptyList(),
+    val updatedAt: Long = System.currentTimeMillis(),
+    // 2.3 deepening fields (all defaulted; old saves keep loading)
+    val tags: String = "",
+    val archived: Boolean = false,
+    val transitionDurationSec: Float = 0.6f,
+    val musicTrimStartSec: Int = 0,
+    val musicTrimEndSec: Int = 0, // 0 = until the track/video ends
+    val musicIntroLevelPercent: Int = 100,
+    val musicOutroLevelPercent: Int = 100,
+    val subtitlePosition: String = "bottom", // bottom|center|top
+    val filenameTemplate: String = "project_date",
+    // 2.3 character consistency sheet (included in the prompt pack)
+    val characterName: String = "",
+    val characterAppearance: String = "",
+    val characterClothing: String = "",
+    val characterVoiceNotes: String = "",
+    // 2.4 video engine + audio max (defaulted; old saves keep loading)
+    val renderMode: String = "fast", // fast|balanced|max
+    val audioBitrateKbps: Int = 128,
+    val fadeCurve: String = "smooth", // smooth|linear
+    val duckingLevelPercent: Int = 35,
+    val narrationTrimStartSec: Float = 0f,
+    val narrationTrimEndSec: Float = 0f, // 0 = until narration/video ends
+    // 3.3 voice library: device TTS voice + character preset + DSP chain
+    val voicePreset: String = "documentary",
+    val voiceName: String = "",
+    val voicePitch: Float = 0.82f,
+    val voiceRate: Float = 0.92f,
+    val voiceEq: String = "cinematic",
+    val voiceEcho: Float = 0f,
+    val voiceReverb: Float = 0.18f,
+    val voiceGate: Boolean = true,
+    val voiceCompress: Boolean = true,
+    val voiceDeEss: Boolean = false,
+    val voiceSegmentsJson: String = "",
+    // 3.5 character references + style lock (defaulted)
+    val characterRefUrisJson: String = "",
+    val styleLock: String = "",
+    val colorPalette: String = "",
+    val eraEnvironment: String = "",
+    val forbiddenElements: String = "",
+    val projectSeed: String = "",
+    val genModelDefault: String = "",
+    // 3.7 generation history + user-entered cost estimates (defaulted)
+    val genHistoryJson: String = "",
+    val genCostPerAttempt: Double = 0.0,
+    val genCostCurrency: String = "USD",
+    val genPlatformCostsJson: String = "",
+    // 3.9 generation recipe kind (empty = none; old saves keep loading)
+    val recipeKind: String = ""
+)
+
+fun serializeProjects(projects: List<VideoProject>): String {
+    val arr = JSONArray()
+    projects.forEach { p ->
+        val scenes = JSONArray()
+        p.scenes.forEach { s ->
+            scenes.put(JSONObject().put("id", s.id).put("title", s.title)
+                .put("duration", s.duration).put("imagePrompt", s.imagePrompt)
+                .put("videoPrompt", s.videoPrompt).put("notes", s.notes)
+                .put("imageUri", s.imageUri).put("videoUri", s.videoUri)
+                .put("preferredMedia", s.preferredMedia)
+                .put("motion", s.motion).put("transition", s.transition)
+                .put("brightness", s.brightness.toDouble())
+                .put("contrast", s.contrast.toDouble())
+                .put("saturation", s.saturation.toDouble())
+                .put("trimStartSec", s.trimStartSec.toDouble())
+                .put("videoVolume", s.videoVolume.toDouble())
+                .put("muteVideoAudio", s.muteVideoAudio)
+                .put("focusX", s.focusX.toDouble())
+                .put("focusY", s.focusY.toDouble())
+                .put("status", s.status).put("colorLabel", s.colorLabel)
+                .put("locked", s.locked)
+                .put("voiceText", s.voiceText)
+                .put("voicePreset", s.voicePreset)
+                .put("genState", s.genState)
+                .put("genPlatform", s.genPlatform)
+                .put("genSentAt", s.genSentAt)
+                .put("needsCharacter", s.needsCharacter)
+                .put("refCharacterUri", s.refCharacterUri)
+                .put("refPlaceUri", s.refPlaceUri)
+                .put("refStyleUri", s.refStyleUri)
+                .put("genSeed", s.genSeed).put("genModel", s.genModel)
+                .put("genAspect", s.genAspect)
+                .put("genDurationSec", s.genDurationSec)
+                .put("clipQualityJson", s.clipQualityJson)
+                .put("clipHistoryJson", s.clipHistoryJson)
+                .put("regenReasonKind", s.regenReasonKind)
+                .put("regenReason", s.regenReason)
+                .put("motionEasing", s.motionEasing)
+                .put("motionIntensity", s.motionIntensity.toDouble())
+                .put("motionSpeed", s.motionSpeed.toDouble())
+                .put("motionParallax", s.motionParallax.toDouble())
+                .put("motionHandheld", s.motionHandheld.toDouble())
+                .put("motionAtmosphere", s.motionAtmosphere))
+        }
+        arr.put(JSONObject().put("id", p.id).put("title", p.title)
+            .put("platform", p.platform).put("style", p.style)
+            .put("narration", p.narration)
+            .put("narrationAudioUri", p.narrationAudioUri)
+            .put("musicAudioUri", p.musicAudioUri)
+            .put("narrationVolume", p.narrationVolume.toDouble())
+            .put("musicVolume", p.musicVolume.toDouble())
+            .put("narrationOffsetSec", p.narrationOffsetSec)
+            .put("musicOffsetSec", p.musicOffsetSec)
+            .put("ducking", p.ducking)
+            .put("subtitlesSrt", p.subtitlesSrt)
+            .put("subtitleBurnIn", p.subtitleBurnIn)
+            .put("subtitleScale", p.subtitleScale.toDouble())
+            .put("subtitleColor", p.subtitleColor)
+            .put("subtitleBackground", p.subtitleBackground)
+            .put("resolution", p.resolution).put("fps", p.fps)
+            .put("bitrateMbps", p.bitrateMbps).put("frameLayout", p.frameLayout)
+            .put("narrationFadeInSec", p.narrationFadeInSec.toDouble())
+            .put("narrationFadeOutSec", p.narrationFadeOutSec.toDouble())
+            .put("musicFadeInSec", p.musicFadeInSec.toDouble())
+            .put("musicFadeOutSec", p.musicFadeOutSec.toDouble())
+            .put("watermarkUri", p.watermarkUri)
+            .put("watermarkPosition", p.watermarkPosition)
+            .put("watermarkOpacity", p.watermarkOpacity.toDouble())
+            .put("watermarkScale", p.watermarkScale.toDouble())
+            .put("aiEndpoint", p.aiEndpoint).put("aiModel", p.aiModel)
+            .put("aiKey", "") // 4.3: never export keys
+            .put("scenes", scenes).put("updatedAt", p.updatedAt)
+            .put("tags", p.tags).put("archived", p.archived)
+            .put("transitionDurationSec", p.transitionDurationSec.toDouble())
+            .put("musicTrimStartSec", p.musicTrimStartSec)
+            .put("musicTrimEndSec", p.musicTrimEndSec)
+            .put("musicIntroLevelPercent", p.musicIntroLevelPercent)
+            .put("musicOutroLevelPercent", p.musicOutroLevelPercent)
+            .put("subtitlePosition", p.subtitlePosition)
+            .put("filenameTemplate", p.filenameTemplate)
+            .put("characterName", p.characterName)
+            .put("characterAppearance", p.characterAppearance)
+            .put("characterClothing", p.characterClothing)
+            .put("characterVoiceNotes", p.characterVoiceNotes)
+            .put("renderMode", p.renderMode)
+            .put("audioBitrateKbps", p.audioBitrateKbps)
+            .put("fadeCurve", p.fadeCurve)
+            .put("duckingLevelPercent", p.duckingLevelPercent)
+            .put("narrationTrimStartSec", p.narrationTrimStartSec.toDouble())
+            .put("narrationTrimEndSec", p.narrationTrimEndSec.toDouble())
+            .put("voicePreset", p.voicePreset).put("voiceName", p.voiceName)
+            .put("voicePitch", p.voicePitch.toDouble())
+            .put("voiceRate", p.voiceRate.toDouble())
+            .put("voiceEq", p.voiceEq)
+            .put("voiceEcho", p.voiceEcho.toDouble())
+            .put("voiceReverb", p.voiceReverb.toDouble())
+            .put("voiceGate", p.voiceGate)
+            .put("voiceCompress", p.voiceCompress)
+            .put("voiceDeEss", p.voiceDeEss)
+            .put("voiceSegmentsJson", p.voiceSegmentsJson)
+            .put("characterRefUrisJson", p.characterRefUrisJson)
+            .put("styleLock", p.styleLock)
+            .put("colorPalette", p.colorPalette)
+            .put("eraEnvironment", p.eraEnvironment)
+            .put("forbiddenElements", p.forbiddenElements)
+            .put("projectSeed", p.projectSeed)
+            .put("genModelDefault", p.genModelDefault)
+            .put("genHistoryJson", p.genHistoryJson)
+            .put("genCostPerAttempt", p.genCostPerAttempt)
+            .put("genCostCurrency", p.genCostCurrency)
+            .put("genPlatformCostsJson", p.genPlatformCostsJson)
+            .put("recipeKind", p.recipeKind))
+    }
+    return arr.toString()
+}
+
+fun parseProjects(json: String?): List<VideoProject> {
+    // Throws on corrupt JSON so callers can fall back to a backup copy.
+    val arr = JSONArray(json ?: "[]")
+    return (0 until arr.length()).mapNotNull { i ->
+        val o = arr.optJSONObject(i) ?: return@mapNotNull null
+        val s = o.optJSONArray("scenes") ?: JSONArray()
+        val scenes = (0 until s.length()).mapNotNull { j ->
+            val x = s.optJSONObject(j) ?: return@mapNotNull null
+            Scene(
+                id = x.optString("id").ifBlank { UUID.randomUUID().toString() },
+                title = x.optString("title"),
+                duration = x.optInt("duration", 8),
+                imagePrompt = x.optString("imagePrompt"),
+                videoPrompt = x.optString("videoPrompt"),
+                notes = x.optString("notes"),
+                imageUri = x.optString("imageUri"),
+                videoUri = x.optString("videoUri"),
+                preferredMedia = x.optString("preferredMedia", "video"),
+                motion = x.optString("motion", "none"),
+                transition = x.optString("transition", "cut"),
+                brightness = x.optDouble("brightness", 0.0).toFloat().coerceIn(-1f, 1f),
+                contrast = x.optDouble("contrast", 1.0).toFloat().coerceIn(0f, 2f),
+                saturation = x.optDouble("saturation", 1.0).toFloat().coerceIn(0f, 2f),
+                trimStartSec = x.optDouble("trimStartSec", 0.0).toFloat().coerceIn(0f, 3600f),
+                videoVolume = x.optDouble("videoVolume", 1.0).toFloat().coerceIn(0f, 1f),
+                muteVideoAudio = x.optBoolean("muteVideoAudio", false),
+                focusX = x.optDouble("focusX", 0.5).toFloat().coerceIn(0f, 1f),
+                focusY = x.optDouble("focusY", 0.5).toFloat().coerceIn(0f, 1f),
+                status = x.optString("status", "قيد التخطيط"),
+                colorLabel = x.optString("colorLabel", "none"),
+                locked = x.optBoolean("locked", false),
+                voiceText = x.optString("voiceText"),
+                voicePreset = x.optString("voicePreset"),
+                genState = x.optString("genState"),
+                genPlatform = x.optString("genPlatform"),
+                genSentAt = x.optLong("genSentAt", 0L),
+                needsCharacter = x.optBoolean("needsCharacter", false),
+                refCharacterUri = x.optString("refCharacterUri"),
+                refPlaceUri = x.optString("refPlaceUri"),
+                refStyleUri = x.optString("refStyleUri"),
+                genSeed = x.optString("genSeed"),
+                genModel = x.optString("genModel"),
+                genAspect = x.optString("genAspect"),
+                genDurationSec = x.optInt("genDurationSec", 0).coerceIn(0, 600),
+                clipQualityJson = x.optString("clipQualityJson"),
+                clipHistoryJson = x.optString("clipHistoryJson"),
+                regenReasonKind = x.optString("regenReasonKind"),
+                regenReason = x.optString("regenReason"),
+                motionEasing = normalizeMotionEasing(
+                    x.optString("motionEasing", "linear")),
+                motionIntensity = x.optDouble("motionIntensity", 1.0)
+                    .toFloat().coerceIn(0f, 2.5f),
+                motionSpeed = x.optDouble("motionSpeed", 1.0)
+                    .toFloat().coerceIn(0.25f, 2.5f),
+                motionParallax = x.optDouble("motionParallax", 0.0)
+                    .toFloat().coerceIn(0f, 1f),
+                motionHandheld = x.optDouble("motionHandheld", 0.0)
+                    .toFloat().coerceIn(0f, 1f),
+                motionAtmosphere = normalizeMotionAtmosphere(
+                    x.optString("motionAtmosphere", "none"))
+            )
+        }
+        VideoProject(
+            id = o.optString("id").ifBlank { UUID.randomUUID().toString() },
+            title = o.optString("title"),
+            platform = o.optString("platform", "YouTube 16:9"),
+            style = o.optString("style", "سينمائي واقعي"),
+            narration = o.optString("narration"),
+            narrationAudioUri = o.optString("narrationAudioUri"),
+            musicAudioUri = o.optString("musicAudioUri"),
+            narrationVolume = o.optDouble("narrationVolume", 1.0).toFloat().coerceIn(0f, 1.5f),
+            musicVolume = o.optDouble("musicVolume", 1.0).toFloat().coerceIn(0f, 1.5f),
+            narrationOffsetSec = o.optInt("narrationOffsetSec", 0).coerceIn(0, 600),
+            musicOffsetSec = o.optInt("musicOffsetSec", 0).coerceIn(0, 600),
+            ducking = o.optBoolean("ducking", false),
+            subtitlesSrt = o.optString("subtitlesSrt"),
+            subtitleBurnIn = o.optBoolean("subtitleBurnIn", false),
+            subtitleScale = o.optDouble("subtitleScale", 1.0).toFloat().coerceIn(0.5f, 2f),
+            subtitleColor = o.optString("subtitleColor", "white"),
+            subtitleBackground = o.optBoolean("subtitleBackground", true),
+            resolution = o.optString("resolution", "1080"),
+            fps = o.optInt("fps", 30).coerceIn(1, 60),
+            bitrateMbps = o.optInt("bitrateMbps", 0).coerceIn(0, 50),
+            frameLayout = o.optString("frameLayout", "crop"),
+            narrationFadeInSec = o.optDouble("narrationFadeInSec", 0.0).toFloat().coerceIn(0f, 10f),
+            narrationFadeOutSec = o.optDouble("narrationFadeOutSec", 0.0).toFloat().coerceIn(0f, 10f),
+            musicFadeInSec = o.optDouble("musicFadeInSec", 0.0).toFloat().coerceIn(0f, 10f),
+            musicFadeOutSec = o.optDouble("musicFadeOutSec", 2.0).toFloat().coerceIn(0f, 10f),
+            watermarkUri = o.optString("watermarkUri"),
+            watermarkPosition = o.optString("watermarkPosition", "bottom_end"),
+            watermarkOpacity = o.optDouble("watermarkOpacity", 0.85).toFloat().coerceIn(0f, 1f),
+            watermarkScale = o.optDouble("watermarkScale", 0.22).toFloat().coerceIn(0.05f, 0.8f),
+            aiEndpoint = o.optString("aiEndpoint"),
+            aiModel = o.optString("aiModel"),
+            aiKey = o.optString("aiKey"),
+            scenes = scenes,
+            updatedAt = o.optLong("updatedAt"),
+            tags = o.optString("tags"),
+            archived = o.optBoolean("archived", false),
+            transitionDurationSec = o.optDouble("transitionDurationSec", 0.6)
+                .toFloat().coerceIn(0.2f, 1.5f),
+            musicTrimStartSec = o.optInt("musicTrimStartSec", 0)
+                .coerceIn(0, 3600),
+            musicTrimEndSec = o.optInt("musicTrimEndSec", 0)
+                .coerceIn(0, 3600),
+            musicIntroLevelPercent = o.optInt("musicIntroLevelPercent", 100)
+                .coerceIn(0, 100),
+            musicOutroLevelPercent = o.optInt("musicOutroLevelPercent", 100)
+                .coerceIn(0, 100),
+            subtitlePosition = o.optString("subtitlePosition", "bottom"),
+            filenameTemplate = o.optString("filenameTemplate", "project_date"),
+            characterName = o.optString("characterName"),
+            characterAppearance = o.optString("characterAppearance"),
+            characterClothing = o.optString("characterClothing"),
+            characterVoiceNotes = o.optString("characterVoiceNotes"),
+            renderMode = o.optString("renderMode", "balanced"),
+            audioBitrateKbps = o.optInt("audioBitrateKbps", 128)
+                .coerceIn(32, 320),
+            fadeCurve = o.optString("fadeCurve", "smooth"),
+            duckingLevelPercent = o.optInt("duckingLevelPercent", 35)
+                .coerceIn(0, 100),
+            narrationTrimStartSec = o.optDouble(
+                "narrationTrimStartSec", 0.0).toFloat().coerceIn(0f, 3600f),
+            narrationTrimEndSec = o.optDouble(
+                "narrationTrimEndSec", 0.0).toFloat().coerceIn(0f, 3600f),
+            voicePreset = o.optString("voicePreset", "documentary"),
+            voiceName = o.optString("voiceName"),
+            voicePitch = o.optDouble("voicePitch", 0.82).toFloat()
+                .coerceIn(0.5f, 2f),
+            voiceRate = o.optDouble("voiceRate", 0.92).toFloat()
+                .coerceIn(0.5f, 2f),
+            voiceEq = o.optString("voiceEq", "cinematic"),
+            voiceEcho = o.optDouble("voiceEcho", 0.0).toFloat()
+                .coerceIn(0f, 0.7f),
+            voiceReverb = o.optDouble("voiceReverb", 0.18).toFloat()
+                .coerceIn(0f, 0.8f),
+            voiceGate = o.optBoolean("voiceGate", true),
+            voiceCompress = o.optBoolean("voiceCompress", true),
+            voiceDeEss = o.optBoolean("voiceDeEss", false),
+            voiceSegmentsJson = o.optString("voiceSegmentsJson"),
+            characterRefUrisJson = o.optString("characterRefUrisJson"),
+            styleLock = o.optString("styleLock"),
+            colorPalette = o.optString("colorPalette"),
+            eraEnvironment = o.optString("eraEnvironment"),
+            forbiddenElements = o.optString("forbiddenElements"),
+            projectSeed = o.optString("projectSeed"),
+            genModelDefault = o.optString("genModelDefault"),
+            genHistoryJson = o.optString("genHistoryJson"),
+            genCostPerAttempt = o.optDouble("genCostPerAttempt", 0.0)
+                .coerceIn(0.0, 1_000_000.0),
+            genCostCurrency = o.optString("genCostCurrency", "USD")
+                .ifBlank { "USD" },
+            genPlatformCostsJson = o.optString("genPlatformCostsJson"),
+            recipeKind = o.optString("recipeKind")
+        )
+    }
+}
+
+/**
+ * 2.0 atomic write: write to a temp file in the same directory, fsync-ish
+ * close, keep the previous file as .bak, then rename over the target.
+ * A crash mid-write can never leave a half-written main file.
+ */
+fun atomicWriteText(target: File, text: String): Boolean {
+    val dir = target.parentFile ?: return false
+    if (!dir.exists()) dir.mkdirs()
+    val tmp = File(dir, target.name + ".tmp")
+    return try {
+        tmp.writeText(text, Charsets.UTF_8)
+        if (target.exists()) {
+            val bak = File(dir, target.name + ".bak")
+            runCatching { target.copyTo(bak, overwrite = true) }
+        }
+        if (!tmp.renameTo(target)) {
+            // Some filesystems refuse rename-over; fall back to copy+delete.
+            tmp.copyTo(target, overwrite = true)
+            tmp.delete()
+        }
+        true
+    } catch (_: Exception) {
+        runCatching { tmp.delete() }
+        false
+    }
+}
+
+/** Integrity check for a serialized projects payload (pure, unit-tested):
+ *  parses, project ids unique/non-blank, scene ids unique per project,
+ *  durations sane. Returns Arabic problems; empty = healthy. */
+fun projectsIntegrityProblems(json: String?): List<String> {
+    val problems = mutableListOf<String>()
+    val projects = try {
+        parseProjects(json)
+    } catch (_: Exception) {
+        return listOf("ملف المشاريع تالف ولا يمكن قراءته")
+    }
+    val ids = projects.map { it.id }
+    if (ids.any { it.isBlank() }) problems += "مشروع بلا معرّف"
+    if (ids.distinct().size != ids.size) problems += "معرّفات مشاريع مكررة"
+    projects.forEach { project ->
+        val sceneIds = project.scenes.map { it.id }
+        if (sceneIds.distinct().size != sceneIds.size)
+            problems += "مشاهد مكررة المعرّف في «${project.title}»"
+        if (project.scenes.any { it.duration !in 1..600 })
+            problems += "مدة مشهد غير صالحة في «${project.title}»"
+    }
+    return problems
+}
+
+class ProjectStore(context: Context) {
+    private val prefs = context.getSharedPreferences("studio_projects", Context.MODE_PRIVATE)
+    private val mainFile = File(context.filesDir, "projects.json")
+    private val backupFile = File(context.filesDir, "projects.json.bak")
+    // Single background thread serializes + writes (1.2), now atomically (2.0).
+    private val writer = Executors.newSingleThreadExecutor()
+    @Volatile private var lastSavedJson: String? = null
+
+    var restoredFromBackup: Boolean = false
+        private set
+
+    fun load(): List<VideoProject> = runCatching { loadInternal() }
+        .getOrDefault(emptyList())
+
+    private fun loadInternal(): List<VideoProject> {
+        // 2.0: file first (atomic), then .bak, then legacy SharedPreferences
+        // copies from <=1.5 so existing installs migrate without data loss.
+        // 4.3: one parse per candidate (was two) + a size cap so a
+        // corrupt/huge file can never ANR/OOM the first composition.
+        fun readCapped(file: File): String? = runCatching {
+            if (file.exists() && file.length() in 1..33_554_432L)
+                file.readText(Charsets.UTF_8) else null }.getOrNull()
+        val candidates = listOf(
+            readCapped(mainFile), readCapped(backupFile),
+            prefs.getString("projects", null),
+            prefs.getString("projects_backup", null))
+        var firstRecoverable: Pair<Int, List<VideoProject>>? = null
+        candidates.forEachIndexed { index, json ->
+            if (json.isNullOrBlank() || json.length > 33_554_432)
+                return@forEachIndexed
+            val parsed = runCatching { parseProjects(json) }
+                .getOrNull() ?: return@forEachIndexed
+            if (firstRecoverable == null && parsed.isNotEmpty()) {
+                firstRecoverable = index to parsed
+            }
+            val ids = parsed.map { it.id }
+            val sound = ids.none { it.isBlank() } &&
+                ids.distinct().size == ids.size &&
+                parsed.all { p ->
+                    p.scenes.map { it.id }.distinct().size ==
+                        p.scenes.size &&
+                    p.scenes.all { it.duration in 1..600 } }
+            if (sound) {
+                lastSavedJson = json
+                if (index > 0 && parsed.isNotEmpty())
+                    restoredFromBackup = true
+                return parsed
+            }
+        }
+        val fallback = firstRecoverable ?: return emptyList()
+        if (fallback.first > 0) restoredFromBackup = true
+        return sanitizeProjects41(fallback.second)
+    }
+
+    fun save(projects: List<VideoProject>) {
+        val snapshot = projects
+        // 4.1: a background write failure must never kill the process.
+        runCatching { writer.execute { runCatching { saveInternal(snapshot) } } }
+    }
+
+    private fun saveInternal(snapshot: List<VideoProject>) {
+            val json = timed("حفظ المشاريع") { serializeProjects(snapshot) }
+            if (!shouldSaveProjects(lastSavedJson, json)) return
+            if (projectsIntegrityProblems(json).isNotEmpty()) return
+            val ok = atomicWriteText(mainFile, json)
+            // Mirror into SharedPreferences too: extra recovery copy and
+            // downgrade compatibility with <=1.5 builds.
+            val editor = prefs.edit()
+            val previous = prefs.getString("projects", null)
+            if (!previous.isNullOrBlank() && previous != json) {
+                editor.putString("projects_backup", previous)
+            }
+            editor.putString("projects", json).apply()
+            if (ok) lastSavedJson = json
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Pure logic (unit-tested)
+// ---------------------------------------------------------------------------
+
+fun formatDuration(seconds: Int): String {
+    val safe = seconds.coerceAtLeast(0)
+    val hours = safe / 3600
+    val minutes = (safe % 3600) / 60
+    val secs = safe % 60
+    return if (hours > 0) String.format(Locale.US, "%02d:%02d:%02d", hours, minutes, secs)
+    else String.format(Locale.US, "%02d:%02d", minutes, secs)
+}
+
+fun outputSizeForPlatform(platform: String): Pair<Int, Int> =
+    if (platform.contains("9:16")) 1080 to 1920 else 1920 to 1080
+
+fun outputSizeFor(platform: String, resolution: String): Pair<Int, Int> {
+    val portrait = platform.contains("9:16")
+    return if (resolution == "720") {
+        if (portrait) 720 to 1280 else 1280 to 720
+    } else {
+        if (portrait) 1080 to 1920 else 1920 to 1080
+    }
+}
+
+data class SubtitleCue(val startMs: Long, val endMs: Long, val text: String)
+
+private fun parseSrtTime(value: String): Long? {
+    val m = Regex("""(\d+):(\d{2}):(\d{2})[,.](\d{1,3})""").matchEntire(value.trim())
+        ?: return null
+    val (h, min, sec, ms) = m.destructured
+    return h.toLong() * 3600000 + min.toLong() * 60000 + sec.toLong() * 1000 +
+        ms.padEnd(3, '0').toLong()
+}
+
+fun parseSrt(srt: String): Pair<List<SubtitleCue>, List<String>> {
+    val cues = mutableListOf<SubtitleCue>()
+    val errors = mutableListOf<String>()
+    if (srt.isBlank()) return cues to errors
+    val blocks = srt.replace("\r\n", "\n").trim().split(Regex("\n\\s*\n"))
+    blocks.forEachIndexed { index, block ->
+        val lines = block.lines().map { it.trim() }.filter { it.isNotEmpty() }
+        if (lines.isEmpty()) return@forEachIndexed
+        val timeLineIndex = lines.indexOfFirst { it.contains("-->") }
+        if (timeLineIndex < 0) {
+            errors += "كتلة ${index + 1}: لا يوجد سطر توقيت"
+            return@forEachIndexed
+        }
+        val parts = lines[timeLineIndex].split("-->")
+        val start = parts.getOrNull(0)?.let { parseSrtTime(it) }
+        val end = parts.getOrNull(1)?.let { parseSrtTime(it) }
+        val text = lines.drop(timeLineIndex + 1).joinToString("\n")
+        when {
+            start == null || end == null ->
+                errors += "كتلة ${index + 1}: توقيت غير صالح"
+            end <= start ->
+                errors += "كتلة ${index + 1}: نهاية قبل البداية"
+            text.isBlank() ->
+                errors += "كتلة ${index + 1}: نص فارغ"
+            else -> cues += SubtitleCue(start, end, text)
+        }
+    }
+    return cues.sortedBy { it.startMs } to errors
+}
+
+private fun formatSrtTime(ms: Long): String {
+    val safe = max(0L, ms)
+    return String.format(
+        Locale.US, "%02d:%02d:%02d,%03d",
+        safe / 3600000, (safe % 3600000) / 60000, (safe % 60000) / 1000, safe % 1000
+    )
+}
+
+fun formatSrt(cues: List<SubtitleCue>): String =
+    cues.sortedBy { it.startMs }.mapIndexed { index, cue ->
+        "${index + 1}\n${formatSrtTime(cue.startMs)} --> ${formatSrtTime(cue.endMs)}\n${cue.text}"
+    }.joinToString("\n\n") + if (cues.isEmpty()) "" else "\n"
+
+fun cueAt(cues: List<SubtitleCue>, timeMs: Long): SubtitleCue? =
+    cues.firstOrNull { timeMs >= it.startMs && timeMs < it.endMs }
+
+fun splitScene(scene: Scene): Pair<Scene, Scene> {
+    val first = max(1, scene.duration / 2)
+    val second = max(1, scene.duration - first)
+    return scene.copy(duration = first) to
+        scene.copy(id = UUID.randomUUID().toString(), duration = second,
+            title = scene.title + " (٢)")
+}
+
+// Stage 11: offline, template-based prompt assistant. No network calls.
+fun buildImagePrompt(project: VideoProject, scene: Scene): String {
+    val orientation = if (project.platform.contains("9:16")) "vertical 9:16" else "wide 16:9"
+    return "${scene.title}, ${project.style}, $orientation, cinematic lighting, " +
+        "rich detail, historical accuracy, no text, no watermark" +
+        styleLockSuffix(project) +
+        if (scene.notes.isNotBlank()) ", ${scene.notes}" else ""
+}
+
+fun buildVideoPrompt(project: VideoProject, scene: Scene): String {
+    val motionText = motionPromptText38(scene)
+    return "${scene.title}, ${project.style}, $motionText, ${scene.duration} seconds, " +
+        "smooth motion, consistent characters and setting, no text, no watermark" +
+        styleLockSuffix(project)
+}
+
+fun buildNarrationDraft(project: VideoProject): String {
+    if (project.scenes.isEmpty()) return ""
+    return project.scenes.joinToString("\n") { scene ->
+        "${scene.title}: " + scene.notes.ifBlank { "…" }
+    }
+}
+
+fun projectToJson(p: VideoProject): String {
+    val scenes = JSONArray()
+    p.scenes.forEach { s ->
+        scenes.put(JSONObject().put("title", s.title).put("duration_seconds", s.duration)
+            .put("image_prompt", s.imagePrompt).put("video_prompt", s.videoPrompt)
+            .put("notes", s.notes)
+            .put("image_uri", s.imageUri).put("video_uri", s.videoUri)
+            .put("preferred_media", s.preferredMedia)
+            .put("motion", s.motion).put("transition", s.transition)
+            .put("motion_easing", s.motionEasing)
+            .put("motion_intensity", s.motionIntensity.toDouble())
+            .put("motion_speed", s.motionSpeed.toDouble())
+            .put("motion_parallax", s.motionParallax.toDouble())
+            .put("motion_handheld", s.motionHandheld.toDouble())
+            .put("motion_atmosphere", s.motionAtmosphere)
+            .put("motion_description", motionDescription38(s))
+            .put("status", s.status)
+            .put("gen_state", effectiveGenState(s))
+            .put("gen_platform", s.genPlatform)
+            .put("gen_sent_at", s.genSentAt)
+            .put("clip_quality", sceneQualityVerdict(s))
+            .put("regen_reason", regenReasonText(s))
+            .put("clip_history_count", sceneClipHistory(s).size))
+    }
+    return JSONObject().put("title", p.title).put("platform", p.platform)
+        .put("visual_style", p.style).put("narration", p.narration)
+        .put("narration_audio_uri", p.narrationAudioUri)
+        .put("music_audio_uri", p.musicAudioUri)
+        .put("subtitles_srt", p.subtitlesSrt)
+        .put("scenes", scenes).toString(2)
+}
+
+
+
+
+// ---------------------------------------------------------------------------
+// 2.0 real-app pure logic (unit-tested)
+// ---------------------------------------------------------------------------
+
+/** Estimated MP4 size. Explicit bitrate wins; otherwise a conservative
+ *  H.264 estimate from pixels*fps (~0.12 bits/pixel/frame) + 128kbps audio. */
+fun estimateExportBytes(durationSec: Int, bitrateMbps: Int,
+                        width: Int, height: Int, fps: Int): Long {
+    val seconds = durationSec.coerceAtLeast(1).toLong()
+    val videoBps = if (bitrateMbps > 0) bitrateMbps * 1_000_000L
+        else (width.toLong() * height * fps.coerceIn(1, 60) * 12L / 100L)
+    val audioBps = 128_000L
+    return (videoBps + audioBps) * seconds / 8L
+}
+
+fun formatBytes(bytes: Long): String = when {
+    bytes < 0 -> "غير معروف"
+    bytes < 1024 -> "$bytes بايت"
+    bytes < 1024 * 1024 -> String.format(Locale.US, "%.0f KB", bytes / 1024.0)
+    bytes < 1024L * 1024 * 1024 ->
+        String.format(Locale.US, "%.1f MB", bytes / (1024.0 * 1024))
+    else -> String.format(Locale.US, "%.2f GB", bytes / (1024.0 * 1024 * 1024))
+}
+
+fun countWords(text: String): Int = countWordsFast(text)
+
+/** Arabic documentary narration runs ~120-150 words/minute; 135 default. */
+fun estimateSpeakingSeconds(text: String, wordsPerMinute: Int = 135): Int {
+    val words = countWords(text)
+    if (words == 0) return 0
+    return max(1, (words * 60 + wordsPerMinute - 1) / wordsPerMinute)
+}
+
+/** Shift every cue by [deltaMs], clamped at zero, durations preserved. */
+fun nudgeCues(cues: List<SubtitleCue>, deltaMs: Long): List<SubtitleCue> =
+    cues.map { cue ->
+        val start = max(0L, cue.startMs + deltaMs)
+        val length = max(100L, cue.endMs - cue.startMs)
+        cue.copy(startMs = start, endMs = start + length)
+    }
+
+/** Find/replace returning new text + replacement count (0 = not found). */
+fun replaceTextCounted(text: String, find: String, replace: String): Pair<String, Int> {
+    if (find.isEmpty() || !text.contains(find)) return text to 0
+    val count = text.split(find).size - 1
+    return text.replace(find, replace) to count
+}
+
+fun replaceInCues(cues: List<SubtitleCue>, find: String,
+                  replace: String): Pair<List<SubtitleCue>, Int> {
+    var total = 0
+    val updated = cues.map { cue ->
+        val (newText, count) = replaceTextCounted(cue.text, find, replace)
+        total += count
+        cue.copy(text = newText)
+    }
+    return updated to total
+}
+
+/** All copyable prompts for a project (image + video per scene). */
+fun buildPromptPack(project: VideoProject): String {
+    val sb = StringBuilder()
+    sb.appendLine("حزمة برومبتات: ${project.title}")
+    sb.appendLine("المنصة: ${project.platform} — الأسلوب: ${project.style}")
+    sb.appendLine("وُلّدت محليًا داخل التطبيق دون أي اتصال.")
+    if (project.tags.isNotBlank())
+        sb.appendLine("الوسوم: ${project.tags}")
+    val sheet = characterSheetText(project)
+    if (sheet.isNotBlank()) {
+        sb.appendLine()
+        sb.appendLine("== ورقة ثبات الشخصية (تُستخدم في كل مشهد) ==")
+        sb.appendLine(sheet)
+    }
+    val lockText = styleLockText(project)
+    if (lockText.isNotBlank()) {
+        sb.appendLine()
+        sb.appendLine("== قفل الأسلوب (يُحقن في كل برومبت) ==")
+        sb.appendLine(lockText)
+    }
+    val refList = referenceListText(project)
+    if (refList.isNotBlank()) {
+        sb.appendLine()
+        sb.appendLine("== الصور المرجعية (ارفعها للمنصة مع كل مشهد معني) ==")
+        sb.appendLine(refList)
+    }
+    project.scenes.forEachIndexed { index, scene ->
+        sb.appendLine()
+        sb.appendLine("== المشهد ${index + 1}: ${scene.title} (${scene.duration}ث) ==")
+        sb.appendLine("حالة التوليد: " +
+            genStateLabel(effectiveGenState(scene)) +
+            if (scene.genPlatform.isNotBlank())
+                " — المنصة: ${scene.genPlatform}" else "")
+        sb.appendLine("الأبعاد: " +
+            if (project.platform.contains("9:16")) "9:16 عمودي" else "16:9 أفقي" +
+            " — المدة: ${scene.duration} ثوانٍ — الحركة: ${scene.motion}")
+        sb.appendLine("برومبت الصورة:")
+        sb.appendLine(withStyleLock(
+            scene.imagePrompt.ifBlank { buildImagePrompt(project, scene) },
+            project))
+        sb.appendLine("برومبت الفيديو:")
+        sb.appendLine(withStyleLock(
+            scene.videoPrompt.ifBlank { buildVideoPrompt(project, scene) },
+            project))
+        sb.appendLine("إعدادات التوليد: " + generationSettingsText(project, scene))
+        val sceneRefs = sceneReferenceText(project, scene)
+        if (sceneRefs.isNotBlank())
+            sb.appendLine("مراجع هذا المشهد: $sceneRefs")
+        sb.appendLine("البرومبت السلبي: " + negativePromptText(project))
+        sceneClipQuality(scene)?.let {
+            sb.appendLine("جودة المقطع الحالي: " + clipQualitySummary(it)) }
+        if (regenReasonText(scene).isNotBlank())
+            sb.appendLine("سبب إعادة التوليد: " + regenReasonText(scene))
+        if (scene.notes.isNotBlank()) sb.appendLine("ملاحظات: ${scene.notes}")
+    }
+    if (project.narration.isNotBlank()) {
+        sb.appendLine()
+        sb.appendLine("== نص التعليق ==")
+        sb.appendLine(project.narration)
+    }
+    return sb.toString()
+}
+
+data class ExportRecord(
+    val projectTitle: String, val filePath: String, val mediaUri: String,
+    val sizeBytes: Long, val durationSec: Int, val width: Int, val height: Int,
+    val timestampMs: Long
+)
+
+fun serializeExportHistory(records: List<ExportRecord>): String {
+    val arr = JSONArray()
+    records.forEach { r ->
+        arr.put(JSONObject().put("projectTitle", r.projectTitle)
+            .put("filePath", r.filePath).put("mediaUri", r.mediaUri)
+            .put("sizeBytes", r.sizeBytes).put("durationSec", r.durationSec)
+            .put("width", r.width).put("height", r.height)
+            .put("timestampMs", r.timestampMs))
+    }
+    return arr.toString()
+}
+
+fun parseExportHistory(json: String?): List<ExportRecord> = try {
+    val arr = JSONArray(json ?: "[]")
+    (0 until arr.length()).mapNotNull { i ->
+        val o = arr.optJSONObject(i) ?: return@mapNotNull null
+        ExportRecord(o.optString("projectTitle"), o.optString("filePath"),
+            o.optString("mediaUri"), o.optLong("sizeBytes"),
+            o.optInt("durationSec"), o.optInt("width"), o.optInt("height"),
+            o.optLong("timestampMs"))
+    }
+} catch (_: Exception) { emptyList() }
+
+/** Pass/fail lines comparing an actual exported file to expectations. */
+fun probeVerdict(expectedDurationSec: Int, expectedWidth: Int, expectedHeight: Int,
+                 actualDurationMs: Long?, actualWidth: Int?, actualHeight: Int?,
+                 actualBitrate: Int?): List<String> {
+    val lines = mutableListOf<String>()
+    if (actualDurationMs == null) lines += "✗ المدة: تعذّرت قراءتها من الملف"
+    else {
+        val actualSec = actualDurationMs / 1000.0
+        val ok = kotlin.math.abs(actualSec - expectedDurationSec) <= 1.5
+        lines += (if (ok) "✓" else "✗") +
+            " المدة: ${String.format(Locale.US, "%.1f", actualSec)}ث" +
+            " (المتوقع ${expectedDurationSec}ث)"
+    }
+    if (actualWidth == null || actualHeight == null)
+        lines += "✗ الأبعاد: تعذّرت قراءتها من الملف"
+    else {
+        val ok = actualWidth == expectedWidth && actualHeight == expectedHeight
+        lines += (if (ok) "✓" else "✗") +
+            " الأبعاد: $actualWidth×$actualHeight" +
+            " (المتوقع $expectedWidth×$expectedHeight)"
+    }
+    if (actualBitrate == null || actualBitrate <= 0)
+        lines += "✗ معدل البت: غير موجود/غير مقروء"
+    else lines += "✓ معدل البت: ${actualBitrate / 1000} kbps"
+    return lines
+}
+
+// ---------------------------------------------------------------------------
+// 1.1 pure logic (unit-tested)
+// ---------------------------------------------------------------------------
+
+fun moveScene(scenes: List<Scene>, from: Int, to: Int): List<Scene> {
+    if (from !in scenes.indices || to !in scenes.indices || from == to) return scenes
+    val list = scenes.toMutableList()
+    val item = list.removeAt(from)
+    list.add(to, item)
+    return list
+}
+
+/** Built-in templates: pre-filled scenes/styles, media attached by user. */
+fun templateProject(kind: String, title: String): VideoProject =
+    if (isRecipeKind(kind)) recipeProject(kind, title) else when (kind) {
+    "shorts" -> VideoProject(
+        title = title.ifBlank { "شورتس جديد" }, platform = "Shorts 9:16",
+        style = "عمودي سينمائي سريع، هوك قوي في أول ثانيتين",
+        subtitleBurnIn = true, musicFadeOutSec = 1f,
+        scenes = listOf(
+            Scene(title = "الهوك الافتتاحي", duration = 3, motion = "zoom_in",
+                notes = "جملة صادمة تفتح حلقة فضول"),
+            Scene(title = "المشهد الثاني", duration = 6, motion = "ken_burns",
+                transition = "fade"),
+            Scene(title = "المشهد الثالث", duration = 6, motion = "pan_right"),
+            Scene(title = "الخاتمة والدعوة", duration = 5, motion = "zoom_out",
+                transition = "fade", notes = "دعوة للمتابعة والحلقة التالية")
+        ))
+    "education" -> VideoProject(
+        title = title.ifBlank { "درس تعليمي" }, platform = "YouTube 16:9",
+        style = "تعليمي واضح، إضاءة نظيفة، مساحة للنص",
+        subtitleBurnIn = true,
+        scenes = listOf(
+            Scene(title = "المقدمة وهدف الدرس", duration = 10, motion = "zoom_in"),
+            Scene(title = "المفهوم الأول", duration = 20, transition = "fade"),
+            Scene(title = "مثال تطبيقي", duration = 20, motion = "pan_left"),
+            Scene(title = "الخلاصة", duration = 10, motion = "zoom_out",
+                transition = "fade")
+        ))
+    "city_yemen" -> VideoProject(
+        title = title.ifBlank { "مدينة يمنية" }, platform = "Shorts 9:16",
+        style = "عمودي سينمائي، مدينة يمنية تاريخية، هوية يمنية أصيلة",
+        subtitleBurnIn = true, ducking = true, musicVolume = 0.35f,
+        tags = "مدينة يمنية, تاريخ اليمن, اليمن",
+        scenes = listOf(
+            Scene(title = "هوك: مدينة فوق السحاب؟", duration = 3,
+                motion = "zoom_in", notes = "سؤال صادم يفتح حلقة فضول"),
+            Scene(title = "المدينة من بعيد", duration = 2,
+                motion = "ken_burns"),
+            Scene(title = "الأبراج والبيوت الحجرية", duration = 3,
+                motion = "pan_right"),
+            Scene(title = "السوق القديم", duration = 2, motion = "zoom_in"),
+            Scene(title = "المسجد والمئذنة", duration = 3,
+                motion = "ken_burns", transition = "fade"),
+            Scene(title = "الحرفيون والصناعة", duration = 2,
+                motion = "pan_left"),
+            Scene(title = "الأسوار والبوابات", duration = 3,
+                motion = "zoom_out"),
+            Scene(title = "الماء والسدود", duration = 2, motion = "zoom_in"),
+            Scene(title = "الحياة اليومية", duration = 3,
+                motion = "ken_burns"),
+            Scene(title = "الغروب على المدينة", duration = 2,
+                motion = "pan_right", transition = "fade"),
+            Scene(title = "لماذا بقيت شامخة؟", duration = 3,
+                motion = "zoom_in", notes = "إغلاق حلقة الفضول"),
+            Scene(title = "الخاتمة والدعوة", duration = 2,
+                motion = "zoom_out", transition = "fade",
+                notes = "دعوة للمتابعة ومدينة الحلقة التالية")
+        ))
+    "curiosity" -> VideoProject(
+        title = title.ifBlank { "حلقة فضول" }, platform = "Shorts 9:16",
+        style = "عمودي سريع، هوكات متسلسلة، إثارة فضول مستمرة",
+        subtitleBurnIn = true, musicFadeOutSec = 1f,
+        tags = "فضول, حقائق, هل تعلم",
+        scenes = listOf(
+            Scene(title = "هوك: لن تصدق ما حدث", duration = 3,
+                motion = "zoom_in", notes = "حلقة فضول مفتوحة فورًا"),
+            Scene(title = "لكن انتظر…", duration = 5, motion = "ken_burns",
+                notes = "تعميق السؤال دون إجابة"),
+            Scene(title = "الدليل الأول", duration = 6, motion = "pan_right"),
+            Scene(title = "المفاجأة", duration = 6, motion = "zoom_in",
+                transition = "fade", notes = "قلب التوقع"),
+            Scene(title = "الإجابة أخيرًا", duration = 6,
+                motion = "ken_burns"),
+            Scene(title = "هوك الحلقة التالية", duration = 4,
+                motion = "zoom_out", transition = "fade",
+                notes = "سؤال جديد يبقي المشاهد")
+        ))
+    "product_ad" -> VideoProject(
+        title = title.ifBlank { "إعلان منتج" }, platform = "Shorts 9:16",
+        style = "إعلاني نظيف، إضاءة منتج فاخرة، خلفية بسيطة",
+        subtitleBurnIn = true, musicFadeOutSec = 1f,
+        tags = "منتج, إعلان",
+        scenes = listOf(
+            Scene(title = "المشكلة", duration = 3, motion = "zoom_in",
+                notes = "ألم العميل في جملة واحدة"),
+            Scene(title = "المنتج يظهر", duration = 4, motion = "ken_burns",
+                transition = "fade"),
+            Scene(title = "الميزة الأقوى", duration = 5, motion = "pan_right"),
+            Scene(title = "إثبات/نتيجة", duration = 5, motion = "zoom_in"),
+            Scene(title = "الدعوة للطلب", duration = 3, motion = "zoom_out",
+                transition = "fade", notes = "سعر/رابط/تواصل في الوصف")
+        ))
+    "documentary" -> VideoProject(
+        title = title.ifBlank { "فيلم وثائقي" }, platform = "YouTube 16:9",
+        style = "وثائقي سينمائي عام، إضاءة طبيعية، هوية بصرية محايدة",
+        subtitleBurnIn = false, ducking = true, musicVolume = 0.35f,
+        tags = "وثائقي, تاريخ, ثقافة",
+        scenes = listOf(
+            Scene(title = "الهوك الافتتاحي", duration = 8, motion = "ken_burns",
+                notes = "سؤال يفتح حلقة فضول"),
+            Scene(title = "الموضوع وسياقه", duration = 15, motion = "zoom_in",
+                transition = "fade"),
+            Scene(title = "المكان والحياة", duration = 15, motion = "pan_right"),
+            Scene(title = "التحول أو الإنجاز", duration = 15, motion = "ken_burns",
+                transition = "fade"),
+            Scene(title = "الأثر والمعنى", duration = 12, motion = "pan_left"),
+            Scene(title = "الخاتمة", duration = 8, motion = "zoom_out",
+                transition = "fade", notes = "هوك الحلقة التالية")
+        ))
+    "travel30" -> VideoProject(
+        title = title.ifBlank { "مدينة تستحق الزيارة" },
+        platform = "Shorts 9:16",
+        style = "عمودي سينمائي، مدينة وسفر، ألوان طبيعية زاهية",
+        subtitleBurnIn = true, ducking = true, musicVolume = 0.35f,
+        tags = "سفر, مدينة, سياحة",
+        scenes = (1..12).map { i ->
+            Scene(title = "لقطة مدينة $i",
+                duration = if (i % 2 == 1) 3 else 2,
+                motion = listOf("zoom_in", "ken_burns", "pan_right",
+                    "pan_left", "zoom_out")[(i - 1) % 5],
+                transition = if (i % 4 == 0) "fade" else "cut")
+        })
+    else -> VideoProject( // muluk: historical documentary 16:9
+        title = title.ifBlank { "حلقة ملوك اليمن" }, platform = "YouTube 16:9",
+        style = "وثائقي تاريخي يمني فخم، هوية يمنية أصيلة، إضاءة سينمائية",
+        subtitleBurnIn = false, ducking = true, musicVolume = 0.35f,
+        scenes = listOf(
+            Scene(title = "هوك المنارة الأولى", duration = 8, motion = "ken_burns",
+                notes = "سؤال يفتح حلقة فضول: من بنى هذه المنارة؟"),
+            Scene(title = "الملك وعصره", duration = 15, motion = "zoom_in",
+                transition = "fade"),
+            Scene(title = "المدينة والحضارة", duration = 15, motion = "pan_right"),
+            Scene(title = "المعركة أو الإنجاز", duration = 15, motion = "ken_burns",
+                transition = "fade"),
+            Scene(title = "الأثر الباقي", duration = 12, motion = "pan_left"),
+            Scene(title = "منارة بعد منارة: الخاتمة", duration = 8,
+                motion = "zoom_out", transition = "fade",
+                notes = "هوك الحلقة التالية")
+        ))
+}
+
+// 4.1 global: generic templates first for any creator worldwide;
+// Yemeni templates remain as an optional section at the end.
+val templateKinds = listOf(
+    "recipe_documentary" to "وصفة: وثائقي عام (حزمة برومبتات كاملة)",
+    "recipe_travel30" to "وصفة: مدينة/سفر 30ث (حزمة برومبتات كاملة)",
+    "recipe_curiosity" to "وصفة: حلقة فضول (حزمة برومبتات كاملة)",
+    "recipe_story" to "وصفة: قصصي (حزمة برومبتات كاملة)",
+    "documentary" to "وثائقي عام 16:9",
+    "travel30" to "مدينة/سفر 30ث (12 مشهدًا عموديًا)",
+    "education" to "تعليمي 16:9",
+    "curiosity" to "حلقة فضول (هوكات عمودية)",
+    "shorts" to "شورتس عمودي 9:16",
+    "product_ad" to "إعلان منتج عمودي",
+    "blank" to "مشروع فارغ",
+    "recipe_muluk" to "قوالب يمنية: وثائقي ملوك اليمن (حزمة برومبتات كاملة)",
+    "recipe_city30" to "قوالب يمنية: مدينة يمنية 30ث (حزمة برومبتات كاملة)",
+    "muluk" to "قوالب يمنية: ملوك اليمن وثائقي 16:9",
+    "city_yemen" to "قوالب يمنية: مدينة يمنية 30ث (12 مشهدًا)"
+)
+
+/**
+ * Split narration text into subtitle cues by sentence, timing estimated
+ * proportionally to sentence length over [totalSeconds].
+ */
+fun narrationToCues(text: String, totalSeconds: Int): List<SubtitleCue> {
+    // 3.2: capped + single-pass split so huge narration never hangs UI.
+    val clean = capText(text).text.trim()
+    if (clean.isBlank() || totalSeconds <= 0) return emptyList()
+    val sentences = splitSentencesFast(clean)
+    if (sentences.isEmpty()) return emptyList()
+    val totalChars = sentences.sumOf { it.length }.coerceAtLeast(1)
+    val totalMs = totalSeconds * 1000L
+    var cursor = 0L
+    return sentences.mapIndexed { index, sentence ->
+        val share = if (index == sentences.lastIndex) totalMs - cursor
+            else (totalMs * sentence.length / totalChars).coerceAtLeast(800L)
+        val cue = SubtitleCue(cursor, min(totalMs, cursor + share), sentence)
+        cursor = cue.endMs
+        cue
+    }.filter { it.endMs > it.startMs }
+}
+
+/** Fade gain 0..1 at [positionMs] within [totalMs]; 0 fade = no fade. */
+fun fadeGain(positionMs: Long, totalMs: Long, fadeInMs: Long, fadeOutMs: Long,
+             curve: String = "smooth"): Float {
+    if (totalMs <= 0) return 1f
+    var gain = 1f
+    if (fadeInMs > 0 && positionMs < fadeInMs) {
+        gain = min(gain, positionMs.toFloat() / fadeInMs)
+    }
+    if (fadeOutMs > 0 && positionMs > totalMs - fadeOutMs) {
+        gain = min(gain, (totalMs - positionMs).toFloat() / fadeOutMs)
+    }
+    return fadeCurveGain(gain.coerceIn(0f, 1f), curve)
+}
+
+fun sceneHasFilter(scene: Scene): Boolean =
+    scene.brightness != 0f || scene.contrast != 1f || scene.saturation != 1f
+
+// ---------------------------------------------------------------------------
+// 1.2 efficiency pure logic (unit-tested)
+// ---------------------------------------------------------------------------
+
+/** Dirty check: write only when serialized content actually changed. */
+fun shouldSaveProjects(previousJson: String?, newJson: String): Boolean =
+    previousJson != newJson
+
+/** Debounce gate: a coalesced save is due once edits stop for [delayMs]. */
+fun isDebounceDue(lastEditMs: Long, nowMs: Long, delayMs: Long): Boolean =
+    nowMs - lastEditMs >= delayMs
+
+/** Power-of-two sample size (documented BitmapFactory pattern) so the
+ *  decoded bitmap stays at least [reqWidth]x[reqHeight] when possible. */
+fun calculateInSampleSize(srcWidth: Int, srcHeight: Int,
+                          reqWidth: Int, reqHeight: Int): Int {
+    if (srcWidth <= 0 || srcHeight <= 0 || reqWidth <= 0 || reqHeight <= 0) return 1
+    var sample = 1
+    while (srcWidth / (sample * 2) >= reqWidth &&
+        srcHeight / (sample * 2) >= reqHeight) {
+        sample *= 2
+    }
+    return sample
+}
+
+fun thumbnailCacheKey(uriString: String, maxPx: Int): String =
+    "$maxPx|$uriString"
+
+/** True when a scene needs any video effect in export; identity scenes
+ *  (no filter/motion/fade) skip effect construction entirely. */
+fun sceneNeedsVideoEffects(scene: Scene, choice: String,
+                           fadeIn: Boolean, fadeOut: Boolean): Boolean =
+    sceneHasFilter(scene) || fadeIn || fadeOut ||
+        (choice == "image" && sceneHasAdvancedMotion(scene))
+
+/** True when audio needs processors; 100% volume with no fade adds none. */
+fun audioNeedsProcessors(volume: Float, fadeInSec: Float, fadeOutSec: Float): Boolean =
+    volume < 0.999f || volume > 1.001f || fadeInSec > 0f || fadeOutSec > 0f
+
+/** One-tap battery/thermal-friendly preset: 720p, 24fps, 4 Mbps. */
+fun quickExportPreset(project: VideoProject): VideoProject =
+    project.copy(resolution = "720", fps = 24, bitrateMbps = 4)
+
+/** 4.3: production readiness 0..100 (media, narration, subtitles). */
+fun projectReadinessPercent(project: VideoProject): Int {
+    if (project.scenes.isEmpty()) return 0
+    val media = project.scenes.count {
+        it.imageUri.isNotBlank() || it.videoUri.isNotBlank() }
+        .toFloat() / project.scenes.size
+    val narration = if (project.narrationAudioUri.isNotBlank() ||
+        project.voiceSegmentsJson.isNotBlank()) 1f
+        else if (project.narration.isNotBlank()) 0.5f else 0f
+    val subtitles = if (project.subtitlesSrt.isNotBlank()) 1f else 0f
+    return ((media * 0.6f + narration * 0.25f +
+        subtitles * 0.15f) * 100).toInt().coerceIn(0, 100)
+}
+
+fun filterAndSortProjects(projects: List<VideoProject>, query: String,
+                          sortMode: String): List<VideoProject> {
+    val filtered = if (query.isBlank()) projects else projects.filter {
+        it.title.contains(query, ignoreCase = true) ||
+            it.style.contains(query, ignoreCase = true) ||
+            it.tags.contains(query, ignoreCase = true) ||
+            it.characterName.contains(query, ignoreCase = true) ||
+            it.narration.contains(query, ignoreCase = true) ||
+            it.scenes.any { scene ->
+                scene.title.contains(query, ignoreCase = true) }
+    }
+    return when (sortMode) {
+        "title" -> filtered.sortedBy { it.title }
+        "scenes" -> filtered.sortedByDescending { it.scenes.size }
+        "ready" -> filtered.sortedByDescending {
+            projectReadinessPercent(it) }
+        // 5.2 DeepPlus: relevance ranking when searching.
+        else -> if (query.isBlank())
+            filtered.sortedByDescending { it.updatedAt }
+            else deepPlusSearchRank(filtered, query)
+                .ifEmpty { filtered }
+    }
+}
+
+/** Timeline block width in dp for a scene at the current zoom. */
+fun timelineBlockWidthDp(durationSec: Int, zoom: Float): Float =
+    max(48f, durationSec * 14f * zoom)
+
+/** Notification updates are throttled to at most one per second. */
+fun shouldUpdateNotification(lastUpdateMs: Long, nowMs: Long,
+                             progress: Int?): Boolean =
+    progress == 100 || nowMs - lastUpdateMs >= 1000L
+
+/** Small LRU cache of downsampled thumbnails (~8 MB of pixels max), so
+ *  scrolling the dashboard does not re-decode the same image repeatedly. */
+object ThumbnailCache {
+    private val cache = object : LruCache<String, Bitmap>(8 * 1024 * 1024) {
+        override fun sizeOf(key: String, value: Bitmap): Int = value.byteCount
+    }
+    fun get(uriString: String, maxPx: Int): Bitmap? =
+        cache.get(thumbnailCacheKey(uriString, maxPx))
+    fun put(uriString: String, maxPx: Int, bitmap: Bitmap) {
+        cache.put(thumbnailCacheKey(uriString, maxPx), bitmap)
+    }
+}
+
+/** Decode an image downsampled to about [maxPx] on its smaller side using
+ *  the documented two-pass inJustDecodeBounds + inSampleSize pattern;
+ *  never decodes a full-size photo for a thumbnail/watermark. */
+fun decodeDownsampled(context: Context, uriString: String, maxPx: Int): Bitmap? {
+    if (uriString.isBlank()) return null
+    // 4.1: catch Throwable (incl. OutOfMemoryError) so a huge/corrupt
+    // image can never crash the app; cap requested size too.
+    return try {
+        val uri = Uri.parse(uriString)
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        context.contentResolver.openInputStream(uri)?.use { input ->
+            BitmapFactory.decodeStream(input, null, bounds)
+        }
+        val options = BitmapFactory.Options().apply {
+            inSampleSize = calculateInSampleSize(
+                bounds.outWidth, bounds.outHeight,
+                maxPx.coerceIn(16, 2048), maxPx.coerceIn(16, 2048))
+        }
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) null
+        else context.contentResolver.openInputStream(uri)?.use { input ->
+            BitmapFactory.decodeStream(input, null, options)
+        }
+    } catch (_: Throwable) { null }
+}
+
+
+// ---------------------------------------------------------------------------
+// 1.4 UX pure logic (unit-tested) + persisted UX preferences
+// ---------------------------------------------------------------------------
+
+/** Estimated seconds remaining from elapsed time and percent progress. */
+fun exportEtaSeconds(elapsedMs: Long, progress: Int?): Int? {
+    if (progress == null || progress <= 0 || progress >= 100 || elapsedMs <= 0)
+        return null
+    val totalMs = elapsedMs * 100L / progress
+    return ((totalMs - elapsedMs) / 1000L).toInt().coerceAtLeast(0)
+}
+
+fun shouldShowOnboarding(done: Boolean, reopened: Boolean): Boolean =
+    reopened || !done
+
+val onboardingSlides = listOf(
+    Triple("أنشئ مشروعك", "اختر قالبًا عامًا (وثائقي، سفر، تعليمي، قصصي) أو ابدأ فارغًا، " +
+        "وحدد المنصة: يوتيوب 16:9 أو شورتس 9:16.", "project"),
+    Triple("أضف المشاهد والوسائط", "قسّم الفيديو مشاهد، أرفق صورة أو فيديو لكل مشهد " +
+        "أو أضف صورًا دفعة واحدة، ثم أضف الراوي والموسيقى والترجمة.", "scenes"),
+    Triple("البرومبتات والتوليد الخارجي", "انسخ حزمة البرومبتات مع قفل الأسلوب " +
+        "والمراجع، ولّد المقاطع بأداتك الخارجية، ثم استوردها بالاستيراد الذكي " +
+        "وافحص جودتها واعتمدها من لوحة التوليد. التطبيق لا يتصل بأي خدمة.", "scenes"),
+    Triple("الصوت والترجمة", "ولّد التعليق بصوت هاتفك أو سجّله بنفسك، أضف " +
+        "الموسيقى مع خفضها أثناء الراوي، وولّد الترجمة من نص التعليق وفعّل حرقها.", "scenes"),
+    Triple("صدّر وشارك", "راجع تقرير الجودة واضغط أي نقص ليقودك لمكان إصلاحه، " +
+        "ثم صدّر MP4 محليًا من هاتفك دون خادم وعاين النتيجة قبل النشر.", "export")
+)
+
+val sectionHints = mapOf(
+    EditorSection.SCENES to "نصيحة: اضغط مطولًا على كتلة في الخط الزمني واسحبها لإعادة الترتيب، أو أضف صورًا دفعة واحدة لملء المشاهد بسرعة.",
+    EditorSection.AUDIO to "نصيحة: فعّل خفض الموسيقى أثناء الراوي، وجرّب معاينة الصوت قبل التصدير.",
+    EditorSection.SUBTITLES to "نصيحة: ولّد الترجمة من نص التعليق ثم عدّل التوقيت، وفعّل الحرق لتظهر داخل الفيديو.",
+    EditorSection.EXPORT to "نصيحة: راجع تقرير الجودة أولًا؛ التصدير السريع 720p أخف على البطارية والحرارة.",
+    EditorSection.PREVIEW to "نصيحة: عاين آخر فيديو مُنتج هنا، وإن لاحظت عطلًا عدّل المشهد ثم أعد التصدير."
+)
+
+/** Bulk add: one scene per picked image, numbered after existing scenes. */
+fun scenesFromImageUris(uris: List<String>, startIndex: Int,
+                        durationSec: Int = 8,
+                        motion: String = "ken_burns",
+                        transition: String = "cut"): List<Scene> =
+    uris.filter { it.isNotBlank() }.mapIndexed { i, uri ->
+        Scene(title = "مشهد ${startIndex + i + 1}", duration = durationSec,
+            imageUri = uri, preferredMedia = "image", motion = motion,
+            transition = transition)
+    }
+
+fun applyMotionToAll(scenes: List<Scene>, motion: String): List<Scene> =
+    scenes.map { it.copy(motion = motion) }
+
+fun applyFilterToAll(scenes: List<Scene>, source: Scene): List<Scene> =
+    scenes.map { it.copy(brightness = source.brightness,
+        contrast = source.contrast, saturation = source.saturation) }
+
+/** Copy production settings (not media/title) from one scene to another. */
+fun copySceneSettings(source: Scene, target: Scene): Scene =
+    applyMotionRecipe(source, target.copy(
+    duration = source.duration, motion = source.motion,
+    transition = source.transition, brightness = source.brightness,
+    contrast = source.contrast, saturation = source.saturation,
+    preferredMedia = source.preferredMedia, trimStartSec = source.trimStartSec,
+    videoVolume = source.videoVolume, muteVideoAudio = source.muteVideoAudio,
+    focusX = source.focusX, focusY = source.focusY))
+
+fun recentProjects(projects: List<VideoProject>, limit: Int = 5): List<VideoProject> =
+    projects.sortedByDescending { it.updatedAt }.take(limit.coerceAtLeast(0))
+
+/** Persisted UX preferences: onboarding, hints, theme, export defaults. */
+class UxPrefs(context: Context) {
+    private val prefs = context.getSharedPreferences("studio_ux", Context.MODE_PRIVATE)
+    var onboardingDone: Boolean
+        get() = prefs.getBoolean("onboarding_done", false)
+        set(value) { prefs.edit().putBoolean("onboarding_done", value).apply() }
+    var themeMode: String // system | dark | light
+        get() = prefs.getString("theme_mode", "light") ?: "light"
+        set(value) { prefs.edit().putString("theme_mode", value).apply() }
+    var defaultPlatform: String
+        get() = prefs.getString("default_platform", "YouTube 16:9") ?: "YouTube 16:9"
+        set(value) { prefs.edit().putString("default_platform", value).apply() }
+    var defaultResolution: String
+        get() = prefs.getString("default_resolution", "1080") ?: "1080"
+        set(value) { prefs.edit().putString("default_resolution", value).apply() }
+    var defaultFps: Int
+        get() = prefs.getInt("default_fps", 30)
+        set(value) { prefs.edit().putInt("default_fps", value).apply() }
+    fun dismissedHints(): Set<String> =
+        prefs.getStringSet("dismissed_hints", emptySet()) ?: emptySet()
+    fun dismissHint(section: EditorSection) {
+        prefs.edit().putStringSet("dismissed_hints",
+            dismissedHints() + section.name).apply()
+    }
+    fun resetHints() { prefs.edit().remove("dismissed_hints").apply() }
+    var autoBackupReminder: Boolean
+        get() = prefs.getBoolean("auto_backup_reminder", true)
+        set(value) { prefs.edit()
+            .putBoolean("auto_backup_reminder", value).apply() }
+    var lastBackupMs: Long
+        get() = prefs.getLong("last_backup_ms", 0L)
+        set(value) { prefs.edit().putLong("last_backup_ms", value).apply() }
+    var lastProjectId: String
+        get() = prefs.getString("last_project_id", "") ?: ""
+        set(value) { prefs.edit().putString("last_project_id", value).apply() }
+    // 3.1: full user settings JSON; first read migrates pre-3.1 keys.
+    var appSettings: AppSettings
+        get() = parseSettings(prefs.getString("app_settings_v31", null))
+            ?: AppSettings(
+                defaultPlatform = defaultPlatform,
+                defaultResolution = defaultResolution,
+                defaultFps = defaultFps,
+                backupReminder = autoBackupReminder)
+        set(value) {
+            val n = normalizeSettings(value)
+            prefs.edit()
+                .putString("app_settings_v31", serializeSettings(n))
+                .putString("default_platform", n.defaultPlatform)
+                .putString("default_resolution", n.defaultResolution)
+                .putInt("default_fps", n.defaultFps)
+                .putBoolean("auto_backup_reminder", n.backupReminder)
+                .apply()
+        }
+}
+
+
+// ---------------------------------------------------------------------------
+// 1.5 visual identity: premium cinematic Arabic studio. Deep charcoal
+// surfaces, warm Yemeni gold accent, generous rounded cards. Pure Compose
+// Material3, no new dependencies; functionality and buttons unchanged.
+// ---------------------------------------------------------------------------
+// 3.1: live tokens — getters over StudioPalette so a theme/accent
+// change in settings recolours every screen instantly.
+val StudioGold: Color get() = StudioPalette.tokens.accent
+val StudioGoldBright: Color get() = StudioPalette.tokens.accentBright
+val StudioGoldDeep: Color get() = StudioPalette.tokens.accentDeep
+val StudioCharcoal: Color get() = StudioPalette.tokens.charcoal
+// 4.2 approved brand gradient tokens (purple -> orange by default).
+val StudioGradientStart: Color get() = StudioPalette.tokens.gradientStart
+val StudioGradientEnd: Color get() = StudioPalette.tokens.gradientEnd
+val StudioOnGradient: Color get() = StudioPalette.tokens.onGradient
+
+@Composable
+fun goldBrush(): Brush = if (StudioPalette.tokens.isBrand)
+    Brush.linearGradient(listOf(StudioGradientStart, StudioGradientEnd))
+    else Brush.linearGradient(
+        listOf(StudioGoldBright, StudioGold, StudioGoldDeep))
+
+/** Small metadata pill used on project/scene cards. */
+@Composable
+fun MetaChip(label: String, icon: ImageVector? = null,
+             onClick: (() -> Unit)? = null) {
+    val shape = RoundedCornerShape(50)
+    val baseMod = Modifier
+        .glassPanel(shape = shape, highlighted = false)
+        .let { if (onClick != null) it.clickable(onClick = onClick) else it }
+    Box(baseMod) {
+        Row(Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            if (icon != null) Icon(icon, contentDescription = null,
+                modifier = Modifier.size(14.dp),
+                tint = MaterialTheme.colorScheme.primary)
+            Text(label, style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Bold, maxLines = 1,
+                overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
+
+/** 2.1 responsive density: tighter padding on small phones, roomier on
+ *  large screens/landscape. Layout only. */
+@Composable
+fun adaptiveScreenPadding(): Dp {
+    val widthDp = LocalConfiguration.current.screenWidthDp
+    val base = when {
+        widthDp < 360 -> 12
+        widthDp > 840 -> 32
+        else -> 16
+    }
+    // 3.1 user density setting scales screen padding app-wide.
+    val scaled = when (StudioPalette.density) {
+        "compact" -> (base * 0.7f).toInt()
+        "large" -> (base * 1.4f).toInt()
+        else -> base
+    }
+    return scaled.coerceAtLeast(8).dp
+}
+
+/** 2.1 grouped-editor subheader with divider. */
+@Composable
+fun SubHeader(icon: ImageVector, title: String) {
+    Spacer(Modifier.height(6.dp))
+    Row(verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        GoldMedallion(icon, title, size = 30.dp)
+        Text(title, style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold, maxLines = 1,
+            overflow = TextOverflow.Ellipsis)
+        HorizontalDivider(Modifier.weight(1f),
+            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.35f))
+    }
+}
+
+/** 2.1 decorative duration bars: bar count scales with the real track
+ *  duration. Explicitly NOT a waveform (no samples are analysed). */
+@Composable
+fun DurationBars(durationSec: Int?) {
+    if (durationSec == null || durationSec <= 0) {
+        Text("شريط المدة: لا ملف مرفق أو مدته غير معروفة بعد",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+        return
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        GoldenBars(goldenBarHeights(durationSec),
+            Modifier.fillMaxWidth().height(34.dp))
+        Text("شريط مدة توضيحي: ${formatDuration(durationSec)}" +
+            " (عدد الأعمدة يعبّر عن المدة، وليس موجة صوت حقيقية)",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/** 2.1 label/value row for summary cards. */
+@Composable
+fun SummaryRow(label: String, value: String) {
+    Row(verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(label, Modifier.weight(1f),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(value, style = MaterialTheme.typography.bodySmall,
+            fontWeight = FontWeight.Bold, maxLines = 1,
+            overflow = TextOverflow.Ellipsis)
+    }
+}
+
+/** 2.1 QC checklist line with pass/fail icon (probe lines start ✓/✗). */
+@Composable
+fun QcLineRow(line: String) {
+    val passed = line.startsWith("✓")
+    val failed = line.startsWith("✗")
+    Row(verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Icon(when {
+                passed -> Icons.Default.CheckCircle
+                failed -> Icons.Default.Warning
+                else -> Icons.Default.Info
+            },
+            contentDescription = when {
+                passed -> "ناجح"; failed -> "يحتاج انتباهًا"
+                else -> "معلومة" },
+            tint = when {
+                passed -> MaterialTheme.colorScheme.primary
+                failed -> MaterialTheme.colorScheme.error
+                else -> MaterialTheme.colorScheme.onSurfaceVariant },
+            modifier = Modifier.size(20.dp))
+        Text(line.removePrefix("✓").removePrefix("✗").trim(),
+            Modifier.weight(1f),
+            style = MaterialTheme.typography.bodySmall)
+    }
+}
+
+/** Gold-styled slider used everywhere (1.5). Same contract as Slider. */
+@Composable
+fun GoldSlider(value: Float, onValueChange: (Float) -> Unit,
+               valueRange: ClosedFloatingPointRange<Float>,
+               modifier: Modifier = Modifier) {
+    Slider(value = value, onValueChange = onValueChange,
+        valueRange = valueRange, modifier = modifier,
+        colors = SliderDefaults.colors(
+            thumbColor = StudioGoldBright,
+            activeTrackColor = StudioGold,
+            inactiveTrackColor =
+                MaterialTheme.colorScheme.surfaceVariant))
+}
+
+@Composable
+fun TipBanner(text: String, onDismiss: () -> Unit) {
+    Box(Modifier.fillMaxWidth().padding(bottom = 12.dp)
+        .glassPanel(shape = RoundedCornerShape(20.dp), highlighted = true)) {
+        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            GoldMedallion(Icons.Default.Lightbulb, "نصيحة", size = 34.dp)
+            Text(text, Modifier.weight(1f),
+                style = MaterialTheme.typography.bodySmall,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onSurface)
+            GlassIconButton3D(
+                icon = Icons.Default.Close,
+                contentDescription = "إخفاء النصيحة",
+                size = 38.dp,
+                onClick = onDismiss)
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// App shell
+// ---------------------------------------------------------------------------
+
+
+// ---------------------------------------------------------------------------
+// 1.3 navigation model: every editor section is reachable from the bottom
+// navigation bar and cross-linked from related screens (QC/validation ->
+// fix location, subtitles -> preview, preview -> export). Pure logic so
+// it is unit-testable without a device.
+// ---------------------------------------------------------------------------
+enum class EditorSection(val label: String) {
+    SCENES("المشاهد"), AUDIO("الصوت"), SUBTITLES("الترجمة"),
+    EXPORT("التصدير"), PREVIEW("المعاينة")
+}
+val editorSections: List<EditorSection> = EditorSection.entries
+fun sectionForQcIssue(issue: String): EditorSection = when {
+    issue.contains("ترجمة") -> EditorSection.SUBTITLES
+    issue.contains("صوت") || issue.contains("موسيقى") ||
+        issue.contains("راو") || issue.contains("شعار") ||
+        issue.contains("علامة مائية") -> EditorSection.AUDIO
+    issue.contains("مرمّز") || issue.contains("مساحة") ||
+        issue.contains("حجم تقديري") -> EditorSection.EXPORT
+    else -> EditorSection.SCENES
+}
+fun backTarget(selectedProjectId: String?): String? =
+    if (selectedProjectId == null) null else null // editor -> home; home -> system
+
+// ---------------------------------------------------------------------------
+// 2.2 interlinking pure logic (unit-tested): scene<->cue time mapping,
+// QC fix routing with scene selection, breadcrumb/summary labels.
+// ---------------------------------------------------------------------------
+
+/** Start second of each scene on the project timeline (cumulative). */
+fun sceneStartSeconds(scenes: List<Scene>): List<Int> {
+    var cursor = 0
+    return scenes.map { scene -> val start = cursor; cursor += scene.duration; start }
+}
+
+/** [startMs, endMs) of scene [index], or null when out of range. */
+fun sceneTimeRangeMs(scenes: List<Scene>, index: Int): Pair<Long, Long>? {
+    if (index !in scenes.indices) return null
+    val startSec = sceneStartSeconds(scenes)[index]
+    return startSec * 1000L to (startSec + scenes[index].duration) * 1000L
+}
+
+/** Scene containing [timeMs]; clamps to first/last scene, null if none. */
+fun sceneIndexAtTimeMs(scenes: List<Scene>, timeMs: Long): Int? {
+    if (scenes.isEmpty()) return null
+    if (timeMs <= 0L) return 0
+    var cursorMs = 0L
+    scenes.forEachIndexed { index, scene ->
+        cursorMs += scene.duration * 1000L
+        if (timeMs < cursorMs) return index
+    }
+    return scenes.lastIndex
+}
+
+/** Scene a subtitle cue belongs to (by its start time). */
+fun sceneIndexForCue(cue: SubtitleCue, scenes: List<Scene>): Int? =
+    sceneIndexAtTimeMs(scenes, cue.startMs)
+
+/** Indices of cues overlapping scene [index]'s time range. */
+fun cueIndicesForScene(cues: List<SubtitleCue>, scenes: List<Scene>,
+                       index: Int): List<Int> {
+    val range = sceneTimeRangeMs(scenes, index) ?: return emptyList()
+    return cues.indices.filter { i ->
+        cues[i].startMs < range.second && cues[i].endMs > range.first
+    }
+}
+
+/** Scene index named in a QC/validation issue ("المشهد ٣ ..." -> 2). */
+fun qcSceneIndex(issue: String): Int? {
+    // 4.3: also parse plural lists like «المشاهد 1، 3» (first scene).
+    val match = Regex("(?:المشهد|المشاهد)\\s+(\\d+)").find(issue) ?: return null
+    val number = match.groupValues[1].toIntOrNull() ?: return null
+    return if (number >= 1) number - 1 else null
+}
+
+/** Editor section that owns a media-bin entry kind. */
+fun sectionForMediaKind(kind: String): EditorSection = when (kind) {
+    "narration", "music", "watermark" -> EditorSection.AUDIO
+    else -> EditorSection.SCENES
+}
+
+/** Narration/scenes duration mismatch in seconds, null when close/unknown. */
+fun audioMismatchSeconds(trackSec: Int?, scenesSec: Int): Int? {
+    if (trackSec == null || scenesSec <= 0) return null
+    val diff = kotlin.math.abs(trackSec - scenesSec)
+    return if (diff > 2) diff else null
+}
+
+fun nextSection(section: EditorSection): EditorSection? =
+    editorSections.getOrNull(section.ordinal + 1)
+
+fun previousSection(section: EditorSection): EditorSection? =
+    editorSections.getOrNull(section.ordinal - 1)
+
+/** Breadcrumb label: home / project / current section. */
+fun breadcrumbLabel(projectTitle: String, section: EditorSection): String =
+    "المشاريع / ${projectTitle.ifBlank { "مشروع بلا عنوان" }} / ${section.label}"
+
+/** One-line editor summary chips (duration, scenes, ready media, platform). */
+fun projectSummaryLabels(project: VideoProject): List<String> {
+    val ready = project.scenes.count {
+        it.imageUri.isNotBlank() || it.videoUri.isNotBlank() }
+    return listOf(
+        formatDuration(project.scenes.sumOf { it.duration }),
+        "${project.scenes.size} مشاهد",
+        "$ready/${project.scenes.size} وسائط جاهزة",
+        project.platform)
+}
+
+/** Short description shown for each new-project template kind. */
+fun templateDescription(kind: String): String = when (kind) {
+    "recipe_muluk", "recipe_city30", "recipe_curiosity", "recipe_story",
+    "recipe_documentary", "recipe_travel30" ->
+        (recipeKinds.firstOrNull { it.kind == kind }?.description
+            ?: "وصفة توليد كاملة.") +
+            " ثم يُفتح المحرر قسم المشاهد ولوحة التوليد."
+    "documentary" -> "٦ مشاهد وثائقية عامة 16:9 لأي موضوع أو بلد، ثم يُفتح المحرر قسم المشاهد."
+    "travel30" -> "١٢ مشهدًا عموديًا بمجموع ٣٠ ثانية لأي مدينة في العالم، ثم يُفتح المحرر قسم المشاهد."
+    "muluk" -> "٦ مشاهد وثائقية 16:9 بهوك منارة وخاتمة، ثم يُفتح المحرر قسم المشاهد."
+    "shorts" -> "٤ مشاهد عمودية 9:16 سريعة مع حرق ترجمة، ثم يُفتح المحرر قسم المشاهد."
+    "education" -> "٤ مشاهد تعليمية 16:9 مع حرق ترجمة، ثم يُفتح المحرر قسم المشاهد."
+    "city_yemen" -> "١٢ مشهدًا عموديًا بمجموع ٣٠ ثانية على نمط فيديوهات المدن، ثم يُفتح المحرر قسم المشاهد."
+    "curiosity" -> "٦ مشاهد هوك متسلسلة تفتح حلقات فضول وتغلقها، ثم يُفتح المحرر قسم المشاهد."
+    "product_ad" -> "٥ مشاهد إعلانية: مشكلة، منتج، ميزة، إثبات، دعوة للطلب، ثم يُفتح المحرر قسم المشاهد."
+    else -> "مشروع فارغ تختار منصته وأسلوبه، ثم يُفتح المحرر قسم المشاهد."
+}
+
+
+// ---------------------------------------------------------------------------
+// 2.3 deepening pure logic (unit-tested): tags/archive/stats/clone, scene
+// batch tools, presets, audio segments/check, subtitle cue tools + VTT/TXT,
+// platform presets, history stats, filename template, QC score, publishing
+// text, backup reminder, cache sizing. No Android APIs here.
+// ---------------------------------------------------------------------------
+
+/** Comma-separated tags (Latin or Arabic comma), trimmed + de-duplicated. */
+fun parseTags(tags: String): List<String> =
+    tags.split(',', '،').map { it.trim() }.filter { it.isNotEmpty() }
+        .distinct()
+
+/** Archived projects are hidden unless the user asks to show them. */
+fun visibleProjects(projects: List<VideoProject>,
+                    showArchived: Boolean): List<VideoProject> =
+    if (showArchived) projects else projects.filterNot { it.archived }
+
+/** Deep clone: new project/scene ids, title + نسخة, un-archived.
+ *  Media URIs are shared links (relink may be needed if files move). */
+fun cloneProject(project: VideoProject): VideoProject = project.copy(
+    id = UUID.randomUUID().toString(),
+    title = project.title + " (نسخة)",
+    archived = false,
+    scenes = project.scenes.map { it.copy(id = UUID.randomUUID().toString()) },
+    updatedAt = System.currentTimeMillis())
+
+data class ProjectStats(
+    val scenes: Int, val readyMedia: Int, val missingMedia: Int,
+    val durationSec: Int, val subtitleCues: Int, val exportsCount: Int)
+
+fun projectStats(project: VideoProject, exportsCount: Int): ProjectStats {
+    val ready = project.scenes.count {
+        it.imageUri.isNotBlank() || it.videoUri.isNotBlank() }
+    return ProjectStats(
+        scenes = project.scenes.size, readyMedia = ready,
+        missingMedia = project.scenes.size - ready,
+        durationSec = project.scenes.sumOf { it.duration },
+        subtitleCues = parseSrt(project.subtitlesSrt).first.size,
+        exportsCount = exportsCount.coerceAtLeast(0))
+}
+
+fun exportsCountForProject(history: List<ExportRecord>,
+                           projectTitle: String): Int =
+    history.count { it.projectTitle == projectTitle }
+
+/** Batch duration for every unlocked scene (locked scenes keep theirs). */
+fun batchSetDuration(scenes: List<Scene>, seconds: Int): List<Scene> =
+    scenes.map { if (it.locked) it
+        else it.copy(duration = seconds.coerceIn(1, 600)) }
+
+/** Words that drive duration distribution for one scene. */
+fun sceneNarrationWords(scene: Scene): Int = max(1,
+    countWords(scene.title) + countWords(scene.notes) +
+        countWords(scene.imagePrompt))
+
+/**
+ * Distribute [totalSeconds] over unlocked scenes proportionally to their
+ * narration/prompt words (minimum 1s each); locked scenes keep their
+ * duration and consume part of the total. If the total cannot cover the
+ * 1s minimums, unlocked scenes get 1s and the total is exceeded honestly.
+ */
+fun distributeDurations(scenes: List<Scene>,
+                        totalSeconds: Int): List<Scene> {
+    val unlocked = scenes.indices.filter { !scenes[it].locked }
+    if (unlocked.isEmpty()) return scenes
+    val lockedSec = scenes.filter { it.locked }.sumOf { it.duration }
+    val remaining = totalSeconds - lockedSec
+    if (remaining <= unlocked.size) return scenes.map {
+        if (it.locked) it else it.copy(duration = 1) }
+    val weights = unlocked.map { sceneNarrationWords(scenes[it]) }
+    val totalWeight = weights.sum().coerceAtLeast(1)
+    val durations = weights.map {
+        max(1, remaining * it / totalWeight) }.toMutableList()
+    var diff = remaining - durations.sum()
+    var guard = 0
+    while (diff != 0 && guard < 10000) {
+        guard++
+        if (diff > 0) {
+            val i = weights.indices.maxByOrNull { weights[it] } ?: 0
+            durations[i]++; diff--
+        } else {
+            val candidates = durations.indices.filter { durations[it] > 1 }
+            if (candidates.isEmpty()) break
+            val i = candidates.maxByOrNull { durations[it] } ?: break
+            durations[i]--; diff++
+        }
+    }
+    val byIndex = unlocked.zip(durations).toMap()
+    return scenes.mapIndexed { index, scene ->
+        byIndex[index]?.let { scene.copy(duration = it) } ?: scene }
+}
+
+/** Insert a fresh scene right after [index] (clamped; -1 = at the start). */
+fun insertSceneAfter(scenes: List<Scene>, index: Int,
+                     newScene: Scene = Scene(title = "مشهد جديد")):
+        List<Scene> {
+    val at = (index + 1).coerceIn(0, scenes.size)
+    return scenes.toMutableList().apply { add(at, newScene) }
+}
+
+/** A move is allowed only when neither scene is locked. */
+fun canMoveScene(scenes: List<Scene>, from: Int, to: Int): Boolean =
+    from in scenes.indices && to in scenes.indices &&
+        !scenes[from].locked && !scenes[to].locked
+
+/** ARGB for a scene colour label, or null for none/unknown. */
+fun sceneLabelColorArgb(label: String): Long? = when (label) {
+    "gold" -> 0xFFD9A441L
+    "green" -> 0xFF43A047L
+    "blue" -> 0xFF1E88E5L
+    "red" -> 0xFFE53935L
+    "purple" -> 0xFF8E24AAL
+    else -> null
+}
+
+/** Motion presets applied to all scenes (3.8: full recipes). */
+fun applyMotionPreset(scenes: List<Scene>, preset: String): List<Scene> =
+    scenes.mapIndexed { index, scene ->
+        when (preset) {
+            "documentary" -> if (index % 2 == 0)
+                motionRecipePreset(scene, "calm")
+            else scene.copy(motion = "none", motionParallax = 0f,
+                motionHandheld = 0f, motionAtmosphere = "none")
+            "energetic" -> motionRecipePreset(
+                scene.copy(motion = listOf("arc_right", "zoom_pan_right",
+                    "arc_left", "zoom_out")[index % 4]), "energetic")
+                .copy(motion = listOf("arc_right", "zoom_pan_right",
+                    "arc_left", "zoom_out")[index % 4])
+            "cinematic" -> motionRecipePreset(scene, "deep_documentary")
+            else -> scene
+        }
+    }
+
+/** Filter preset -> (brightness, contrast, saturation) on existing fields.
+ *  Saturation 0 maps to HslAdjustment -100 (full black & white) at export. */
+fun filterPresetValues(preset: String): Triple<Float, Float, Float>? =
+    when (preset) {
+        "warm" -> Triple(0.05f, 1.05f, 1.2f)
+        "cold" -> Triple(-0.02f, 1.05f, 0.85f)
+        "cinematic" -> Triple(-0.03f, 1.15f, 0.9f)
+        "bw" -> Triple(0f, 1.1f, 0f)
+        else -> null
+    }
+
+fun applyFilterPresetToScene(scene: Scene, preset: String): Scene {
+    val (b, c, s) = filterPresetValues(preset) ?: return scene
+    return scene.copy(brightness = b, contrast = c, saturation = s)
+}
+
+fun applyFilterPreset(scenes: List<Scene>, preset: String): List<Scene> =
+    scenes.map { applyFilterPresetToScene(it, preset) }
+
+/** Paste adjustments (settings, not media/title) from [source] to all
+ *  other scenes; locked targets keep their duration. */
+fun pasteAdjustmentsToAll(scenes: List<Scene>, source: Scene): List<Scene> =
+    scenes.map { target ->
+        if (target.id == source.id) target
+        else copySceneSettings(source, target).let {
+            if (target.locked) it.copy(duration = target.duration) else it }
+    }
+
+/** Fade length actually used for a scene (user setting, capped at half
+ *  the scene so fade-in and fade-out never overlap). */
+fun transitionFadeMs(requestedSec: Float, sceneDurationMs: Long): Long =
+    min((requestedSec.coerceIn(0.2f, 1.5f) * 1000).toLong(),
+        sceneDurationMs / 2).coerceAtLeast(1L)
+
+data class NarrationSegment(
+    val index: Int, val title: String, val startSec: Int,
+    val endSec: Int, val words: Int)
+
+/** Narration plan derived from scenes: title + time range + word count. */
+fun narrationSegments(project: VideoProject): List<NarrationSegment> {
+    val starts = sceneStartSeconds(project.scenes)
+    return project.scenes.mapIndexed { index, scene ->
+        NarrationSegment(index, scene.title, starts[index],
+            starts[index] + scene.duration, sceneNarrationWords(scene))
+    }
+}
+
+/** Honest audio check lines from durations/levels only. */
+fun audioCheckLines(narrationSec: Int?, musicSec: Int?, scenesSec: Int,
+                    narrationVolume: Float, musicVolume: Float,
+                    musicTrimStartSec: Int, musicTrimEndSec: Int):
+        List<String> {
+    val lines = mutableListOf<String>()
+    lines += "مدة المشاهد: ${formatDuration(scenesSec)}"
+    lines += "الراوي: " + if (narrationSec != null)
+        "${formatDuration(narrationSec)} • المستوى " +
+            "${(narrationVolume * 100).toInt()}٪" else "غير مرفق"
+    lines += "الموسيقى: " + if (musicSec != null)
+        "${formatDuration(musicSec)} • المستوى " +
+            "${(musicVolume * 100).toInt()}٪" else "غير مرفقة"
+    val mismatch = audioMismatchSeconds(narrationSec, scenesSec)
+    if (mismatch != null) lines +=
+        "⚠ مدة الراوي تختلف عن المشاهد بنحو $mismatch ثانية"
+    if (musicTrimStartSec > 0 || musicTrimEndSec > 0) lines +=
+        "قصّ الموسيقى: من ${musicTrimStartSec}ث" +
+            if (musicTrimEndSec > 0) " إلى ${musicTrimEndSec}ث"
+            else " حتى نهاية المقطع/الفيديو"
+    if (musicTrimEndSec in 1..musicTrimStartSec) lines +=
+        "⚠ نهاية قصّ الموسيقى قبل بدايتها؛ سيُتجاهل حد النهاية"
+    lines += "لتحليل الموجة والجهارة والتشويش والصمت فعليًا " +
+        "استخدم بطاقة «تحليل الصوت الحقيقي 2.4» أعلاه."
+    return lines
+}
+
+/** Music intro/outro segment gain: blends from the intro level to 100%
+ *  across the intro segment, and from 100% to the outro level across the
+ *  outro segment. Levels are 0..1. */
+fun musicSegmentGain(positionMs: Long, totalMs: Long,
+                     introMs: Long, outroMs: Long,
+                     introGain: Float, outroGain: Float): Float {
+    if (totalMs <= 0) return 1f
+    var gain = 1f
+    if (introMs > 0 && positionMs < introMs) {
+        val t = positionMs.toFloat() / introMs
+        gain = min(gain, introGain + (1f - introGain) * t)
+    }
+    if (outroMs > 0 && positionMs > totalMs - outroMs) {
+        val t = (positionMs - (totalMs - outroMs)).toFloat() / outroMs
+        gain = min(gain, 1f + (outroGain - 1f) * t.coerceIn(0f, 1f))
+    }
+    return gain.coerceIn(0f, 1f)
+}
+
+/** Subtitle style presets on the existing style fields. */
+fun applySubtitleStylePreset(project: VideoProject,
+                             preset: String): VideoProject =
+    when (preset) {
+        // هورموزي: large yellow bold look (scale up, dark backing)
+        "hormozi" -> project.copy(subtitleColor = "yellow",
+            subtitleScale = 1.6f, subtitleBackground = true,
+            subtitleBurnIn = true)
+        // وثائقي: clean white
+        "documentary" -> project.copy(subtitleColor = "white",
+            subtitleScale = 1f, subtitleBackground = true)
+        // سينمائي: cyan, no backing box
+        "cinematic" -> project.copy(subtitleColor = "cyan",
+            subtitleScale = 1.15f, subtitleBackground = false)
+        else -> project
+    }
+
+/** Overlay anchor Y for a subtitle position (bottom/center/top). */
+fun subtitlePositionAnchorY(position: String): Float = when (position) {
+    "top" -> 0.82f
+    "center" -> 0f
+    else -> -0.82f
+}
+
+/** Split a cue at its time midpoint, splitting its words in half. */
+fun splitCue(cues: List<SubtitleCue>, index: Int): List<SubtitleCue> {
+    val cue = cues.getOrNull(index) ?: return cues
+    if (cue.endMs - cue.startMs < 200L) return cues
+    val mid = (cue.startMs + cue.endMs) / 2
+    val words = cue.text.split(Regex("\\s+")).filter { it.isNotBlank() }
+    val (firstText, secondText) = if (words.size >= 2) {
+        val half = (words.size + 1) / 2
+        words.take(half).joinToString(" ") to
+            words.drop(half).joinToString(" ")
+    } else cue.text to cue.text
+    return cues.toMutableList().apply {
+        set(index, cue.copy(endMs = mid, text = firstText))
+        add(index + 1, cue.copy(startMs = mid, text = secondText))
+    }
+}
+
+/** Merge a cue with the next one (times span both, texts joined). */
+fun mergeCueWithNext(cues: List<SubtitleCue>,
+                     index: Int): List<SubtitleCue> {
+    val cue = cues.getOrNull(index) ?: return cues
+    val next = cues.getOrNull(index + 1) ?: return cues
+    return cues.toMutableList().apply {
+        set(index, SubtitleCue(cue.startMs, max(cue.endMs, next.endMs),
+            (cue.text + " " + next.text).trim()))
+        removeAt(index + 1)
+    }
+}
+
+/** Shift cues from [fromIndex] to the end by [deltaMs] (clamped at 0). */
+fun shiftCuesFrom(cues: List<SubtitleCue>, fromIndex: Int,
+                  deltaMs: Long): List<SubtitleCue> =
+    cues.mapIndexed { index, cue ->
+        if (index < fromIndex) cue else {
+            val start = max(0L, cue.startMs + deltaMs)
+            cue.copy(startMs = start,
+                endMs = start + max(100L, cue.endMs - cue.startMs))
+        }
+    }
+
+private fun formatVttTime(ms: Long): String {
+    val safe = max(0L, ms)
+    return String.format(Locale.US, "%02d:%02d:%02d.%03d",
+        safe / 3600000, (safe % 3600000) / 60000,
+        (safe % 60000) / 1000, safe % 1000)
+}
+
+/** WebVTT export of the cues. */
+fun formatVtt(cues: List<SubtitleCue>): String =
+    "WEBVTT\n\n" + cues.sortedBy { it.startMs }.joinToString("\n\n") { cue ->
+        "${formatVttTime(cue.startMs)} --> ${formatVttTime(cue.endMs)}\n" +
+            cue.text
+    } + if (cues.isEmpty()) "" else "\n"
+
+/** Plain-text export: cue texts only, one per line. */
+fun formatSubtitleTxt(cues: List<SubtitleCue>): String =
+    cues.sortedBy { it.startMs }.joinToString("\n") { it.text } +
+        if (cues.isEmpty()) "" else "\n"
+
+/** Platform export presets on the existing resolution/fps/bitrate fields. */
+fun applyPlatformPreset(project: VideoProject,
+                        preset: String): VideoProject = when (preset) {
+    "youtube" -> project.copy(platform = "YouTube 16:9",
+        resolution = "1080", fps = 30, bitrateMbps = 16)
+    "shorts" -> project.copy(platform = "Shorts 9:16",
+        resolution = "1080", fps = 30, bitrateMbps = 12)
+    "tiktok" -> project.copy(platform = "TikTok 9:16",
+        resolution = "1080", fps = 30, bitrateMbps = 12)
+    "facebook" -> project.copy(platform = "Facebook 16:9",
+        resolution = "720", fps = 30, bitrateMbps = 8)
+    else -> project
+}
+
+data class ExportHistoryStats(
+    val count: Int, val totalBytes: Long, val lastTimestampMs: Long)
+
+fun exportHistoryStats(history: List<ExportRecord>): ExportHistoryStats =
+    ExportHistoryStats(history.size, history.sumOf { it.sizeBytes },
+        history.maxOfOrNull { it.timestampMs } ?: 0L)
+
+/** Export filename (no extension) from the chosen template. */
+fun exportFileName(project: VideoProject, template: String,
+                   dateString: String): String {
+    val safeTitle = project.title.trim().ifBlank { "video" }
+        .replace(Regex("[\\\\/:*?\"<>|]"), "_")
+        .replace(Regex("\\s+"), "_")
+    val ratio = if (project.platform.contains("9:16")) "9x16" else "16x9"
+    return when (template) {
+        "project" -> safeTitle
+        "date_project" -> "${dateString}_$safeTitle"
+        "project_platform" -> "${safeTitle}_$ratio"
+        else -> "${safeTitle}_$dateString" // project_date
+    }
+}
+
+/** Quick QC checks (pure, no file IO): label to passed. */
+fun qcCheckResults(project: VideoProject): List<Pair<String, Boolean>> {
+    val cues = parseSrt(project.subtitlesSrt).first
+    return listOf(
+        "يوجد مشهد واحد على الأقل" to project.scenes.isNotEmpty(),
+        "كل المشاهد لها وسائط" to (project.scenes.isNotEmpty() &&
+            project.scenes.all {
+                it.imageUri.isNotBlank() || it.videoUri.isNotBlank() }),
+        "نص التعليق مكتوب" to project.narration.isNotBlank(),
+        "التعليق الصوتي مرفق" to project.narrationAudioUri.isNotBlank(),
+        "الموسيقى مرفقة" to project.musicAudioUri.isNotBlank(),
+        "الترجمة جاهزة عند الحرق" to
+            (!project.subtitleBurnIn || cues.isNotEmpty()),
+        "الوسوم مكتوبة للنشر" to parseTags(project.tags).isNotEmpty(),
+        "كل المشاهد معتمدة توليديًا" to (project.scenes.isNotEmpty() &&
+            approvedSceneCount(project.scenes) == project.scenes.size),
+        "لا مقاطع ضعيفة الجودة" to
+            scenesWithFailedQuality(project).isEmpty()
+    )
+}
+
+fun qcScorePercent(checks: List<Pair<String, Boolean>>): Int =
+    if (checks.isEmpty()) 0
+    else checks.count { it.second } * 100 / checks.size
+
+/** Score from ✓/✗ probe/QC lines. */
+fun qcScoreFromLines(lines: List<String>): Int {
+    val passed = lines.count { it.startsWith("✓") }
+    val failed = lines.count { it.startsWith("✗") }
+    return if (passed + failed == 0) 0 else passed * 100 / (passed + failed)
+}
+
+/** Ready-to-paste publishing text: title, description, hashtags. */
+/** 4.3: honest pre-export audio warnings (pure, unit-tested). */
+fun exportAudioWarnings(project: VideoProject): List<String> {
+    val warnings = mutableListOf<String>()
+    val hasNarrationText = project.narration.isNotBlank() ||
+        project.scenes.any { it.voiceText.isNotBlank() }
+    val hasSegments = project.voiceSegmentsJson.isNotBlank() &&
+        project.voiceSegmentsJson != "[]"
+    if (hasNarrationText && project.narrationAudioUri.isBlank() &&
+        !hasSegments)
+        warnings += "يوجد نص تعليق بلا صوت: سيخرج الفيديو صامتًا " +
+            "ما لم تولّد التعليق أو تسجّله من قسم الصوت"
+    if (project.narrationAudioUri.isNotBlank() && hasSegments)
+        warnings += "يوجد تعليق كامل ومقاطع صوت مشاهد معًا: " +
+            "سيُسمع الاثنان في التصدير؛ احذف أحدهما إن لم تقصد"
+    return warnings
+}
+
+/** 4.3: export history scoped to one project (pure, unit-tested). */
+fun exportHistoryForProject(history: List<ExportRecord>,
+                            projectTitle: String): List<ExportRecord> =
+    history.filter { it.projectTitle == projectTitle }
+
+/** 4.3: scene indices with no subtitle cue overlapping them. */
+fun scenesWithoutCues(project: VideoProject,
+                      cues: List<SubtitleCue>): List<Int> =
+    project.scenes.indices.filter { index ->
+        cueIndicesForScene(cues, project.scenes, index).isEmpty() }
+
+fun buildPublishingText(project: VideoProject): String {
+    val sb = StringBuilder()
+    sb.appendLine(project.title.ifBlank { "فيديو جديد" })
+    sb.appendLine()
+    val description = project.narration.trim().ifBlank {
+        project.scenes.joinToString(" • ") { it.title } }
+    if (description.isNotBlank()) {
+        sb.appendLine(description.take(500))
+        sb.appendLine()
+    }
+    val hashtags = parseTags(project.tags).map {
+        "#" + it.replace(Regex("\\s+"), "_") }
+    val platformTag = when {
+        project.platform.contains("9:16") -> "#شورتس"
+        else -> "#يوتيوب"
+    }
+    sb.appendLine((hashtags + platformTag).distinct().joinToString(" "))
+    return sb.toString().trim()
+}
+
+/** Character consistency sheet text (empty when nothing is filled). */
+fun characterSheetText(project: VideoProject): String {
+    val lines = mutableListOf<String>()
+    if (project.characterName.isNotBlank())
+        lines += "الشخصية: ${project.characterName}"
+    if (project.characterAppearance.isNotBlank())
+        lines += "المظهر: ${project.characterAppearance}"
+    if (project.characterClothing.isNotBlank())
+        lines += "الملابس: ${project.characterClothing}"
+    if (project.characterVoiceNotes.isNotBlank())
+        lines += "الصوت: ${project.characterVoiceNotes}"
+    return lines.joinToString("\n")
+}
+
+/** Backup reminder is due when enabled and the last backup is >7 days
+ *  old (or never happened). */
+fun backupReminderDue(enabled: Boolean, lastBackupMs: Long,
+                      nowMs: Long, intervalDays: Int = 7): Boolean =
+    enabled && (lastBackupMs <= 0L ||
+        nowMs - lastBackupMs >=
+            intervalDays.coerceAtLeast(1).toLong() * 24 * 60 * 60 * 1000)
+
+/** Recursive size of a directory (0 when missing). */
+fun directorySizeBytes(dir: File): Long {
+    if (!dir.exists()) return 0L
+    if (dir.isFile) return dir.length()
+    return dir.listFiles()?.sumOf { directorySizeBytes(it) } ?: 0L
+}
+
+/** Delete everything inside [dir] (not [dir] itself); returns how many
+ *  top-level entries were removed. */
+fun clearDirectoryContents(dir: File): Int {
+    val children = dir.listFiles() ?: return 0
+    var removed = 0
+    children.forEach { child ->
+        val ok = if (child.isDirectory) child.deleteRecursively()
+            else child.delete()
+        if (ok) removed++
+    }
+    return removed
+}
+
+/** 4.3: clear cache without deleting exported MP4 app copies or the
+ *  in-flight export project file. Returns removed count. */
+fun clearCacheContents(dir: File): Int {
+    val children = dir.listFiles() ?: return 0
+    var removed = 0
+    children.forEach { child ->
+        if (child.name == "export_project.json" ||
+            child.name.endsWith(".mp4", ignoreCase = true))
+            return@forEach
+        val ok = if (child.isDirectory) child.deleteRecursively()
+            else child.delete()
+        if (ok) removed++
+    }
+    return removed
+}
+
+/** Full-fidelity single-project JSON (same format as the backup file). */
+fun serializeSingleProject(project: VideoProject): String =
+    serializeProjects(listOf(project))
+
+/**
+ * Import projects from JSON text: accepts the backup/single format
+ * (array) and the older lossy single-project object format
+ * (snake_case fields from projectToJson).
+ */
+fun parseImportedProjects(text: String): List<VideoProject> {
+    val trimmed = text.trim()
+    if (trimmed.startsWith("[")) return parseProjects(trimmed)
+    val o = JSONObject(trimmed)
+    val sceneArray = o.optJSONArray("scenes") ?: JSONArray()
+    val scenes = (0 until sceneArray.length()).mapNotNull { i ->
+        val x = sceneArray.optJSONObject(i) ?: return@mapNotNull null
+        Scene(
+            title = x.optString("title"),
+            duration = x.optInt("duration_seconds", 8).coerceIn(1, 600),
+            imagePrompt = x.optString("image_prompt"),
+            videoPrompt = x.optString("video_prompt"),
+            notes = x.optString("notes"),
+            imageUri = x.optString("image_uri"),
+            videoUri = x.optString("video_uri"),
+            preferredMedia = x.optString("preferred_media", "video"),
+            motion = x.optString("motion", "none"),
+            transition = x.optString("transition", "cut"),
+            motionEasing = normalizeMotionEasing(
+                x.optString("motion_easing", "linear")),
+            motionIntensity = x.optDouble("motion_intensity", 1.0)
+                .toFloat().coerceIn(0f, 2.5f),
+            motionSpeed = x.optDouble("motion_speed", 1.0)
+                .toFloat().coerceIn(0.25f, 2.5f),
+            motionParallax = x.optDouble("motion_parallax", 0.0)
+                .toFloat().coerceIn(0f, 1f),
+            motionHandheld = x.optDouble("motion_handheld", 0.0)
+                .toFloat().coerceIn(0f, 1f),
+            motionAtmosphere = normalizeMotionAtmosphere(
+                x.optString("motion_atmosphere", "none")),
+            status = x.optString("status", "قيد التخطيط"),
+            genState = x.optString("gen_state"),
+            genPlatform = x.optString("gen_platform"),
+            genSentAt = x.optLong("gen_sent_at", 0L))
+    }
+    return listOf(VideoProject(
+        title = o.optString("title").ifBlank { "مشروع مستورد" },
+        platform = o.optString("platform", "YouTube 16:9"),
+        style = o.optString("visual_style", "سينمائي واقعي"),
+        narration = o.optString("narration"),
+        narrationAudioUri = o.optString("narration_audio_uri"),
+        musicAudioUri = o.optString("music_audio_uri"),
+        subtitlesSrt = o.optString("subtitles_srt"),
+        scenes = scenes))
+}
+
+@Composable
+fun SectionHeader(icon: ImageVector, title: String, subtitle: String = "") {
+    Row(verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        GoldMedallion(icon, title, size = 50.dp)
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold, maxLines = 1,
+                overflow = TextOverflow.Ellipsis)
+            if (subtitle.isNotBlank()) Text(subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2, overflow = TextOverflow.Ellipsis)
+        }
+    }
+    Spacer(Modifier.height(8.dp))
+    LatticeStrip(heightDp = 12)
+    Spacer(Modifier.height(12.dp))
+}
+
+@Composable
+fun EmptyState(icon: ImageVector, title: String, body: String,
+               actionLabel: String? = null, onAction: (() -> Unit)? = null) {
+    Box(Modifier.fillMaxWidth()
+        .glassPanel(shape = RoundedCornerShape(28.dp), highlighted = true)) {
+        Column(Modifier.fillMaxWidth().padding(28.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Box(Modifier.size(96.dp).clip(StudioArchShape)
+                .background(cinemaBrush())
+                .border(1.5.dp, StudioGold.copy(alpha = 0.7f),
+                    StudioArchShape),
+                contentAlignment = Alignment.Center) {
+                YemeniLattice(Modifier.fillMaxSize(), alpha = 0.18f,
+                    cellDp = 16)
+                GoldMedallion(icon, title, size = 54.dp)
+            }
+            Text(title, style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold)
+            Text(body, style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (actionLabel != null && onAction != null)
+                Button(onClick = onAction,
+                    modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(actionLabel) }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 2.2 cohesion system: one design language shared by every screen.
+// Gold/charcoal tokens, one card shape/border, one cross-link button,
+// one dialog title, one editor context header. Incremental extraction:
+// existing screens keep their layout, new/shared pieces use these.
+// ---------------------------------------------------------------------------
+val StudioCardShape = RoundedCornerShape(22.dp) // DESIGN.md lg
+val StudioInnerShape = RoundedCornerShape(16.dp) // DESIGN.md md
+
+/** Shared card: same shape, border and inner rhythm on every screen. */
+@Composable
+fun StudioCard(modifier: Modifier = Modifier, highlighted: Boolean = false,
+               content: @Composable ColumnScope.() -> Unit) {
+    // Glassmorphism pass: frosted translucent panel (StudioGlass.kt)
+    // over the gradient backdrop; opaque flat fill when glass is off.
+    Box(modifier.fillMaxWidth()
+        .glassPanel(shape = StudioCardShape, highlighted = highlighted)) {
+        Column(Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            content = content)
+    }
+}
+
+/** Shared contextual cross-link button (scene<->subtitles, audio->scenes…). */
+@Composable
+fun CrossLinkButton(icon: ImageVector, label: String,
+                    onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val shape = RoundedCornerShape(50)
+    Box(modifier.heightIn(min = 52.dp)
+        .glassPanel(shape = shape, highlighted = false)
+        .clickable(onClick = onClick)
+        .padding(horizontal = 16.dp, vertical = 10.dp),
+        contentAlignment = Alignment.Center) {
+        Row(verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center) {
+            Icon(icon, contentDescription = label,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(20.dp))
+            Spacer(Modifier.width(6.dp))
+            Text(label, fontWeight = FontWeight.Bold,
+                maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
+/** Shared dialog title: gold icon tile + bold title, same everywhere. */
+@Composable
+fun StudioDialogTitle(icon: ImageVector, title: String) {
+    Row(verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        GoldMedallion(icon, title, size = 44.dp)
+        Text(title, style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold, maxLines = 2,
+            overflow = TextOverflow.Ellipsis)
+    }
+}
+
+fun sectionIcon(section: EditorSection): ImageVector = when (section) {
+    EditorSection.SCENES -> Icons.Default.Timeline
+    EditorSection.AUDIO -> Icons.Default.LibraryMusic
+    EditorSection.SUBTITLES -> Icons.Default.Subtitles
+    EditorSection.EXPORT -> Icons.Default.SmartDisplay
+    EditorSection.PREVIEW -> Icons.Default.Visibility
+}
+
+/**
+ * 2.2 editor context header, identical at the top of every editor
+ * section: breadcrumb back to home, project summary chips, and a
+ * section chip row mirroring the bottom navigation.
+ */
+@Composable
+fun EditorContextHeader(project: VideoProject, section: EditorSection,
+                        onNavigate: (EditorSection) -> Unit,
+                        onBackHome: () -> Unit) {
+    StudioCard(highlighted = true) {
+        LatticeStrip(heightDp = 12)
+        Row(verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            GlassIconButton3D(
+                icon = Icons.Default.ArrowBack,
+                contentDescription = "رجوع إلى قائمة المشاريع",
+                size = 44.dp,
+                onClick = onBackHome)
+            Column(Modifier.weight(1f)) {
+                Text(breadcrumbLabel(project.title, section),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(project.title.ifBlank { "مشروع بلا عنوان" },
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold, maxLines = 1,
+                    overflow = TextOverflow.Ellipsis)
+            }
+            MetaChip(sectionLabel41(section), sectionIcon(section))
+        }
+        Row(Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            projectSummaryLabels(project).forEach { label ->
+                MetaChip(label, Icons.Default.Info)
+            }
+        }
+        Row(Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            editorSections.forEach { item ->
+                FilterChip(selected = section == item,
+                    onClick = { onNavigate(item) },
+                    label = { Text(sectionLabel41(item),
+                        fontWeight = if (section == item)
+                            FontWeight.Bold else FontWeight.Normal) },
+                    leadingIcon = { Icon(sectionIcon(item),
+                        contentDescription = sectionLabel41(item),
+                        modifier = Modifier.size(18.dp)) },
+                    modifier = Modifier.heightIn(min = 48.dp),
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = if (StudioPalette.tokens.isBrand)
+                            StudioPalette.tokens.accentDeep else StudioGoldBright,
+                        selectedLabelColor = if (StudioPalette.tokens.isBrand)
+                            Color.White else StudioCharcoal,
+                        selectedLeadingIconColor = if (StudioPalette.tokens.isBrand)
+                            Color.White else StudioCharcoal))
+            }
+        }
+    }
+    Spacer(Modifier.height(14.dp))
+}
+
+/** Previous/next section footer: the workflow order is always visible. */
+@Composable
+fun EditorFooterNav(section: EditorSection,
+                    onNavigate: (EditorSection) -> Unit) {
+    val previous = previousSection(section)
+    val next = nextSection(section)
+    Spacer(Modifier.height(14.dp))
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (previous != null) CrossLinkButton(
+            sectionIcon(previous), tr("السابق: ", "Previous: ") + sectionLabel41(previous),
+            onClick = { onNavigate(previous) },
+            modifier = Modifier.weight(1f))
+        if (next != null) CrossLinkButton(
+            sectionIcon(next), tr("التالي: ", "Next: ") + sectionLabel41(next),
+            onClick = { onNavigate(next) },
+            modifier = Modifier.weight(1f))
+    }
+    Spacer(Modifier.height(24.dp))
+}
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        runCatching { StudioStabilityGuard.recordStartupAttempt(applicationContext) }
+        runCatching { CrashRecovery.install(applicationContext) }
+        runCatching { StudioStabilityGuard.migrateAndRepairOnUpdate(applicationContext) }
+        if (intent?.getBooleanExtra(EXTRA_OPEN_PREVIEW, false) == true)
+            ExportState.previewRequested = true
+        // 4.1: if first composition fails, show a recoverable error
+        // screen instead of closing silently.
+        try { setContent { StudioApp() } } catch (_: Throwable) {
+            runCatching { setContent {
+                MaterialTheme { Text(
+                    "تعذر بدء الواجهة. أعد تشغيل التطبيق؛ مشاريعك " +
+                    "محفوظة محليًا. / UI failed to start; your " +
+                    "projects are saved locally.",
+                    modifier = Modifier.padding(24.dp)) } } }
+        }
+    }
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (intent.getBooleanExtra(EXTRA_OPEN_PREVIEW, false))
+            ExportState.previewRequested = true
+    }
+    companion object { const val EXTRA_OPEN_PREVIEW = "open_preview" }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun StudioApp() {
+    val context = LocalContext.current
+    LaunchedEffect(Unit) { StudioStabilityGuard.markHealthyStart(context) }
+    val store = remember { ProjectStore(context) }
+    var projects by remember { mutableStateOf(
+        sanitizeProjects41(runCatching { store.load() }
+            .getOrDefault(emptyList()))) }
+    var selectedId by remember { mutableStateOf<String?>(null) }
+    var showNew by remember { mutableStateOf(false) }
+    var notice by remember { mutableStateOf(
+        if (store.restoredFromBackup)
+            "استُعيدت مشاريعك من النسخة الاحتياطية التلقائية" else "") }
+    var section by remember { mutableStateOf(EditorSection.SCENES) }
+    val systemDark = isSystemInDarkTheme()
+    // 1.4: theme + onboarding + hints persisted (fixes 1.3 theme limit)
+    val ux = remember { UxPrefs(context) }
+    var themeMode by remember { mutableStateOf(
+        runCatching { ux.themeMode }.getOrDefault("light")) }
+    // 3.1: user-owned settings (themes, defaults, accessibility...).
+    var appSettings by remember { mutableStateOf(
+        runCatching { ux.appSettings }.getOrDefault(AppSettings())) }
+    var showOnboarding by remember { mutableStateOf(
+        runCatching { !ux.onboardingDone }.getOrDefault(false)) }
+    var onboardingReopened by remember { mutableStateOf(false) }
+    var showSettings by remember { mutableStateOf(false) }
+    // 5.1: reference home + bottom taskbar tabs.
+    var homeTab by remember { mutableStateOf(HomeTab51.HOME) }
+    var pendingAssistantText by remember { mutableStateOf("") }
+    var crashInfo by remember { mutableStateOf(
+        runCatching {
+            val f = CrashRecovery.crashFile(context)
+            if (f.exists()) f.readText(Charsets.UTF_8) else ""
+        }.getOrDefault("")) }
+    var dismissedHints by remember { mutableStateOf(
+        runCatching { ux.dismissedHints() }.getOrDefault(emptySet())) }
+    val snackbarHost = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    // Export-completion notification tap: open preview of latest project.
+    LaunchedEffect(projects, ExportState.previewRequested) {
+        if (ExportState.previewRequested && projects.isNotEmpty()) {
+            ExportState.previewRequested = false
+            selectedId = recentProjects(projects, 1).firstOrNull()?.id
+            section = EditorSection.PREVIEW
+        }
+    }
+    LaunchedEffect(notice) {
+        if (notice.isNotBlank()) { snackbarHost.showSnackbar(notice); notice = "" }
+    }
+    // System back: editor -> home (never exits the app from the editor).
+    BackHandler(enabled = selectedId != null) { selectedId = null }
+    BackHandler(enabled = selectedId == null &&
+        homeTab != HomeTab51.HOME) { homeTab = HomeTab51.HOME }
+    LaunchedEffect(selectedId) {
+        selectedId?.let { ux.lastProjectId = it }
+    }
+    val selected = remember(projects, selectedId) {
+        projects.firstOrNull { it.id == selectedId } }
+
+    // 1.2: UI state updates instantly, but the disk save is debounced
+    // (700 ms after the last edit) so typing in narration/script/subtitle
+    // fields and dragging sliders coalesce into one background write
+    // instead of a full JSON rewrite per keystroke.
+    val saveHandler = remember { Handler(Looper.getMainLooper()) }
+    val pendingSave = remember { arrayOfNulls<List<VideoProject>>(1) }
+    val saveRunnable = remember {
+        Runnable { pendingSave[0]?.let { store.save(it) }; pendingSave[0] = null }
+    }
+    val lifecycleOwner = context as? androidx.lifecycle.LifecycleOwner
+    DisposableEffect(lifecycleOwner) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_STOP) {
+                saveHandler.removeCallbacks(saveRunnable)
+                pendingSave[0]?.let { store.save(it) }
+                pendingSave[0] = null
+            }
+        }
+        lifecycleOwner?.lifecycle?.addObserver(observer)
+        onDispose {
+            lifecycleOwner?.lifecycle?.removeObserver(observer)
+            saveHandler.removeCallbacks(saveRunnable)
+            pendingSave[0]?.let { store.save(it) }
+            pendingSave[0] = null
+        }
+    }
+    fun persist(next: List<VideoProject>) {
+        projects = next
+        pendingSave[0] = next
+        saveHandler.removeCallbacks(saveRunnable)
+        saveHandler.postDelayed(saveRunnable, 1200)
+    }
+
+    val exportLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        if (uri != null) {
+            val p = projects.firstOrNull { it.id == selectedId }
+            if (p != null) {
+                val ok = runCatching {
+                    context.contentResolver.openOutputStream(uri)?.use {
+                        it.write(serializeSingleProject(p)
+                            .toByteArray(Charsets.UTF_8))
+                    } ?: error("no stream")
+                }.isSuccess
+                notice = if (ok) "تم تصدير بيانات المشروع JSON"
+                    else "تعذر تصدير بيانات المشروع"
+            }
+        }
+    }
+    // Stage 12: backup / restore all projects as one JSON file.
+    val backupLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        if (uri != null) {
+            val ok = runCatching {
+                context.contentResolver.openOutputStream(uri)?.use {
+                    it.write(serializeProjects(projects).toByteArray(Charsets.UTF_8))
+                } ?: error("no stream")
+            }.isSuccess
+            if (ok) ux.lastBackupMs = System.currentTimeMillis()
+            notice = if (ok) "تم حفظ النسخة الاحتياطية (${projects.size} مشروع)"
+                     else "تعذر حفظ النسخة الاحتياطية"
+        }
+    }
+    val restoreLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            val result = runCatching {
+                val text = context.contentResolver.openInputStream(uri)?.use {
+                    readTextCapped(it) ?: error("too large")
+                } ?: error("no stream")
+                parseImportedProjects(text)
+            }
+            result.onSuccess { imported ->
+                // Fresh ids so restoring never overwrites existing projects.
+                val fresh = imported.map { p ->
+                    p.copy(id = UUID.randomUUID().toString(),
+                        scenes = p.scenes.map { it.copy(id = UUID.randomUUID().toString()) })
+                }
+                persist(sanitizeProjects41(fresh + projects))
+                val linked = fresh.sumOf { mediaBinEntries(it).size }
+                notice = "تمت استعادة ${fresh.size} مشروع" +
+                    if (linked > 0) "؛ فيها $linked رابط وسيط — " +
+                        "تحقق منها في مكتبة وسائط كل مشروع وأعد " +
+                        "ربط ما نُقل أو حُذف" else ""
+            }.onFailure {
+                notice = "تعذرت الاستعادة: الملف غير صالح"
+            }
+        }
+    }
+
+    val useDark = when (themeMode) { "dark" -> true; "light" -> false; else -> systemDark }
+    // 3.1: apply the user's theme/accent/density/animations instantly.
+    SideEffect { StudioPalette.apply(appSettings, useDark) }
+    // 4.1: UI language (Arabic RTL / English LTR) applies instantly.
+    SideEffect { UiLang.apply(appSettings.language) }
+    val activeTheme = themeById(appSettings.themeId)
+    SideEffect {
+        val window = (context as? Activity)?.window ?: return@SideEffect
+        @Suppress("DEPRECATION")
+        window.statusBarColor =
+            (if (useDark) activeTheme.ink else activeTheme.lightBackground)
+                .toArgb()
+        @Suppress("DEPRECATION")
+        window.navigationBarColor =
+            (if (useDark) activeTheme.surfaceDark else activeTheme.lightSurface)
+                .toArgb()
+    }
+    MaterialTheme(
+        colorScheme = studioColorScheme(appSettings, useDark),
+        typography = studioTypography(appSettings.fontScale),
+        // 4.2 DESIGN.md radii: sm 10 / md 16 / lg 22 / xl 28.
+        shapes = Shapes(
+            small = RoundedCornerShape(10.dp),
+            medium = RoundedCornerShape(16.dp),
+            large = RoundedCornerShape(22.dp),
+            extraLarge = RoundedCornerShape(28.dp))
+    ) {
+      CompositionLocalProvider(LocalLayoutDirection provides
+            if (appSettings.language == "en") LayoutDirection.Ltr
+            else LayoutDirection.Rtl) {
+        Scaffold(
+            // Transparent shell: the glass gradient backdrop (below)
+            // shows through every display screen.
+            containerColor = Color.Transparent,
+            snackbarHost = { SnackbarHost(snackbarHost) { data ->
+                Snackbar(snackbarData = data,
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant
+                        .copy(alpha = 0.92f),
+                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    shape = RoundedCornerShape(18.dp)) } },
+            bottomBar = {
+                // 5.1 taskbar at home; editor keeps its section nav.
+                if (selected != null) FloatingSectionNav(section) {
+                    section = it }
+                else Taskbar51(homeTab) { homeTab = it }
+            },
+            topBar = {
+              Column {
+                TopAppBar(
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.background
+                            .copy(alpha = glassTopBarAlpha(
+                                StudioPalette.glassEnabled)),
+                        titleContentColor = MaterialTheme.colorScheme.onBackground),
+                    title = { Text(if (selected == null) tr("استوديو الفيديو العربي", "Arabic Video Studio") else selected.title,
+                        fontWeight = FontWeight.Bold, maxLines = 1,
+                        overflow = TextOverflow.Ellipsis) },
+                    navigationIcon = {
+                        if (selected != null) {
+                            GlassIconButton3D(
+                                icon = Icons.Default.ArrowBack,
+                                contentDescription = tr("رجوع", "Back"),
+                                size = 42.dp,
+                                modifier = Modifier.padding(start = 8.dp),
+                                onClick = { selectedId = null })
+                        } else {
+                            GoldMedallion(Icons.Default.Movie,
+                                tr("استوديو الفيديو العربي", "Arabic Video Studio"), size = 40.dp,
+                                modifier = Modifier.padding(start = 12.dp)
+                                    .clickable { homeTab = HomeTab51.HOME })
+                        }
+                    },
+                    actions = {
+                        Row(Modifier.padding(end = 6.dp),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalAlignment = Alignment.CenterVertically) {
+                            GlassIconButton3D(
+                                icon = Icons.Default.Help,
+                                contentDescription = tr("دليل الاستخدام", "User guide"),
+                                size = 40.dp,
+                                onClick = { onboardingReopened = true; showOnboarding = true })
+                            GlassIconButton3D(
+                                icon = Icons.Default.Settings,
+                                contentDescription = tr("الإعدادات", "Settings"),
+                                size = 40.dp,
+                                onClick = { showSettings = true })
+                            GlassIconButton3D(
+                                icon = if (useDark) Icons.Default.LightMode else Icons.Default.DarkMode,
+                                contentDescription = if (useDark) tr("الوضع الفاتح", "Light mode")
+                                    else tr("الوضع الداكن", "Dark mode"),
+                                size = 40.dp,
+                                onClick = {
+                                    themeMode = if (useDark) "light" else "dark"
+                                    ux.themeMode = themeMode
+                                })
+                            if (selected != null) {
+                                GlassIconButton3D(
+                                    icon = Icons.Default.FileDownload,
+                                    contentDescription = tr("تصدير بيانات المشروع JSON", "Export project JSON"),
+                                    size = 40.dp,
+                                    onClick = {
+                                        exportLauncher.safeLaunch("${selected.title.replace(" ", "_")}.json")
+                                    })
+                            }
+                        }
+                    }
+                )
+                LatticeStrip(heightDp = 10)
+              }
+            },
+            floatingActionButton = {
+                if (selected == null && homeTab == HomeTab51.PROJECTS) FloatingActionButton(
+                    onClick = { showNew = true },
+                    containerColor = StudioPalette.tokens.accentDeep,
+                    contentColor = Color.White,
+                    shape = RoundedCornerShape(22.dp),
+                    modifier = Modifier.size(62.dp)
+                        .border(1.5.dp, Color.White.copy(alpha = 0.75f),
+                            RoundedCornerShape(22.dp))) {
+                    Icon(Icons.Default.Add, contentDescription = tr("مشروع جديد", "New project"))
+                }
+            }
+        ) { padding ->
+          // Frosted-glass backdrop behind every display screen
+          // (assistant home, dashboard, editor sections, preview).
+          Box(Modifier.fillMaxSize()) {
+            GlassBackdrop(Modifier.matchParentSize(), dark = useDark)
+            Box(Modifier.fillMaxSize()) {
+            if (selected == null && homeTab == HomeTab51.HOME) {
+                // 5.1 reference home: manual card, talk card, tools.
+                ReferenceHome51(
+                    projects = projects, padding = padding,
+                    onManualStart = { showNew = true },
+                    onAssistantText = { text ->
+                        pendingAssistantText = text
+                        homeTab = HomeTab51.CHAT },
+                    onTool = { tool ->
+                        val target = tool.section
+                        val latest = recentProjects(projects, 1).firstOrNull()
+                        when {
+                            target == null -> homeTab = HomeTab51.CHAT
+                            latest != null -> {
+                                selectedId = latest.id; section = target }
+                            else -> {
+                                section = target
+                                showNew = true
+                            }
+                        } },
+                    onOpenProject = { id ->
+                        selectedId = id; section = EditorSection.SCENES })
+            } else if (selected == null && homeTab == HomeTab51.CHAT) {
+                AssistantHome(
+                    projects = projects, padding = padding,
+                    onCreateProject = { created ->
+                        persist(listOf(applyAppSettingsToProject(
+                            created, appSettings)) + projects) },
+                    onUpdateProject = { changed ->
+                        persist(projects.map {
+                            if (it.id == changed.id) changed.copy(
+                                updatedAt = System.currentTimeMillis())
+                            else it }) },
+                    onOpenProject = { id, sec ->
+                        selectedId = id; section = sec },
+                    onAdvancedHome = { homeTab = HomeTab51.PROJECTS },
+                    initialInput = pendingAssistantText,
+                    onInitialInputConsumed = {
+                        pendingAssistantText = "" })
+            } else if (selected == null &&
+                homeTab == HomeTab51.SETTINGS) {
+                // 5.1 «حسابي»: scrollable Liquid Glass 3D hub.
+                Column(Modifier.fillMaxSize().padding(padding)
+                    .verticalScroll(rememberScrollState())
+                    .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    StudioHealthCard(onMessage = { notice = it })
+                    StudioCard(highlighted = true) {
+                        Text(tr("حسابي والإعدادات", "Account & settings"),
+                            style = MaterialTheme.typography.headlineMedium,
+                            fontWeight = FontWeight.ExtraBold)
+                        Text(tr("كل شيء محلي على هاتفك — لا حساب ولا أرصدة",
+                                "Everything is local — no account, no credits"),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Deep3DButton51(tr("الإعدادات الكاملة", "Full settings"),
+                        Icons.Default.Settings, Modifier.fillMaxWidth()) {
+                        showSettings = true }
+                    Deep3DButton51(tr("دليل الاستخدام", "User guide"),
+                        Icons.Default.Help, Modifier.fillMaxWidth()) {
+                        onboardingReopened = true; showOnboarding = true }
+                    Deep3DButton51(
+                        if (appSettings.glassEffect)
+                            tr("تأثير Liquid Glass: مفعّل", "Liquid Glass: On")
+                        else tr("تأثير Liquid Glass: متوقف", "Liquid Glass: Off"),
+                        Icons.Default.AutoAwesome,
+                        Modifier.fillMaxWidth()) {
+                        val updated = appSettings.copy(
+                            glassEffect = !appSettings.glassEffect)
+                        appSettings = updated
+                        ux.appSettings = updated
+                        StudioPalette.apply(updated, useDark) }
+                    Deep3DButton51(
+                        if (useDark) tr("التبديل إلى الوضع الفاتح", "Switch to light mode")
+                        else tr("التبديل إلى الوضع الداكن", "Switch to dark mode"),
+                        if (useDark) Icons.Default.LightMode
+                        else Icons.Default.DarkMode,
+                        Modifier.fillMaxWidth()) {
+                        themeMode = if (useDark) "light" else "dark"
+                        ux.themeMode = themeMode }
+                    Deep3DButton51(tr("مشاريعي", "My projects"),
+                        Icons.Default.FolderOpen, Modifier.fillMaxWidth()) {
+                        homeTab = HomeTab51.PROJECTS }
+                }
+            } else if (selected == null) {
+                Box {
+                Dashboard(projects, padding, notice,
+                    onOpen = { selectedId = it; section = EditorSection.SCENES },
+                    onDelete = { id ->
+                        val deleted = projects.firstOrNull { it.id == id }
+                        val before = projects
+                        persist(projects.filterNot { it.id == id })
+                        if (deleted != null) scope.launch {
+                            val result = snackbarHost.showSnackbar(
+                                "حُذف «${deleted.title}»", actionLabel = "تراجع",
+                                duration = SnackbarDuration.Long)
+                            if (result == SnackbarResult.ActionPerformed)
+                                persist(before)
+                        }
+                    },
+                    onDuplicate = { id ->
+                        val src = projects.firstOrNull { it.id == id }
+                        if (src != null) {
+                            persist(listOf(cloneProject(src)) + projects)
+                            notice = "نُسخ المشروع؛ روابط الوسائط مشتركة " +
+                                "بين النسختين وقد تحتاج إعادة ربط إن " +
+                                "نُقلت الملفات الأصلية"
+                        }
+                    },
+                    onToggleArchive = { id ->
+                        persist(projects.map {
+                            if (it.id == id)
+                                it.copy(archived = !it.archived) else it })
+                    },
+                    backupReminder = backupReminderDue(
+                        appSettings.backupReminder, ux.lastBackupMs,
+                        System.currentTimeMillis(),
+                        appSettings.backupIntervalDays),
+                    backupIntervalDays = appSettings.backupIntervalDays,
+                    onBackup = { backupLauncher.safeLaunch("arabic-video-studio-backup.json") },
+                    onRestore = { restoreLauncher.safeLaunch(arrayOf("application/json", "text/*")) },
+                    onNew = { showNew = true })
+                RaisedButton(tr("الرئيسية", "Home"),
+                    Icons.Default.Home,
+                    Modifier.align(Alignment.TopStart)
+                        .padding(padding).padding(12.dp),
+                    primary = false) { homeTab = HomeTab51.HOME }
+                }
+            } else {
+                ProjectEditor(
+                    project = selected,
+                    section = section,
+                    onNavigate = { section = it },
+                    modifier = Modifier.padding(padding),
+                    onChange = { changed ->
+                        persist(projects.map {
+                            if (it.id == changed.id)
+                                changed.copy(updatedAt = System.currentTimeMillis()) else it
+                        })
+                    },
+                    onBackHome = { selectedId = null },
+                    onAssistant = { selectedId = null
+                        homeTab = HomeTab51.CHAT },
+                    dismissedHints = dismissedHints,
+                    onDismissHint = { sec ->
+                        ux.dismissHint(sec); dismissedHints = ux.dismissedHints() },
+                    appSettings = appSettings,
+                    onUndoNotice = { message, undo ->
+                        scope.launch {
+                            val result = snackbarHost.showSnackbar(message,
+                                actionLabel = "تراجع",
+                                duration = SnackbarDuration.Long)
+                            if (result == SnackbarResult.ActionPerformed) undo()
+                        }
+                    }
+                )
+            }
+            }
+          }
+        }
+
+        if (showNew) NewProjectDialog(
+            defaultPlatform = appSettings.defaultPlatform,
+            onDismiss = { showNew = false },
+            onCreate = { created ->
+                // 3.1: every production/audio/subtitle default the user
+                // chose in settings lands on the new project.
+                val p = applyAppSettingsToProject(created, appSettings)
+                persist(listOf(p) + projects)
+                selectedId = p.id
+                section = EditorSection.SCENES
+                showNew = false
+            }
+        )
+        if (shouldShowOnboarding(ux.onboardingDone, onboardingReopened) &&
+            showOnboarding) OnboardingDialog(
+            onFinish = {
+                ux.onboardingDone = true
+                onboardingReopened = false; showOnboarding = false })
+        if (crashInfo.isNotBlank()) AlertDialog(
+            onDismissRequest = {
+                runCatching { CrashRecovery.crashFile(context).delete() }
+                crashInfo = "" },
+            icon = { Icon(Icons.Default.Warning,
+                contentDescription = "استرداد بعد عطل") },
+            title = { StudioDialogTitle(Icons.Default.Warning, "استرداد بعد إغلاق غير متوقع") },
+            text = { Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text("أُغلق التطبيق فجأة في المرة الماضية. مشاريعك " +
+                "محفوظة محليًا بحفظ ذري مع نسخة احتياطية، ولم يُفقد شيء " +
+                "بإذن الله.\n\n" + crashInfo.lineSequence().take(12)
+                    .joinToString("\n")) } },
+            confirmButton = {
+                val lastId = ux.lastProjectId
+                if (projects.any { it.id == lastId }) TextButton(onClick = {
+                    selectedId = lastId; section = EditorSection.SCENES
+                    runCatching { CrashRecovery.crashFile(context).delete() }
+                    crashInfo = "" },
+                    modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text("فتح آخر مشروع") }
+            },
+            dismissButton = { TextButton(onClick = {
+                runCatching { CrashRecovery.crashFile(context).delete() }
+                crashInfo = "" },
+                modifier = Modifier.heightIn(min = 48.dp)) { Text("حسنًا") } })
+        if (showSettings) SettingsControlCenter(ux, appSettings, useDark,
+            themeMode,
+            onSettingsChange = { appSettings = it; ux.appSettings = it },
+            onThemeMode = { themeMode = it; ux.themeMode = it },
+            onResetHints = { ux.resetHints(); dismissedHints = emptySet() },
+            onDismiss = { showSettings = false },
+            onOpenGuide = { showSettings = false
+                onboardingReopened = true; showOnboarding = true })
+      }
+    }
+}
+
+@Composable
+fun OnboardingDialog(onFinish: () -> Unit) {
+    var slide by remember { mutableStateOf(0) }
+    val (title, body, kind) = onboardingSlides.safeGet41(slide)
+        ?: onboardingSlides.first()
+    AlertDialog(
+        onDismissRequest = onFinish,
+        icon = { OnboardingArt(kind,
+            Modifier.fillMaxWidth().height(190.dp)) },
+        title = { Text(title) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(body)
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    onboardingSlides.indices.forEach { i ->
+                        Box(Modifier.size(if (i == slide) 12.dp else 8.dp)
+                            .background(if (i == slide)
+                                MaterialTheme.colorScheme.primary
+                                else MaterialTheme.colorScheme.surfaceVariant,
+                                RoundedCornerShape(50)))
+                    }
+                }
+                Row(Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    editorSections.forEach { item ->
+                        MetaChip(sectionLabel41(item), sectionIcon(item)) }
+                }
+                Text(tr("خطوة ${slide + 1} من ${onboardingSlides.size}",
+                        "Step ${slide + 1} of ${onboardingSlides.size}"),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        },
+        confirmButton = {
+            Button(onClick = {
+                if (slide < onboardingSlides.lastIndex) slide++ else onFinish()
+            }, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(if (slide < onboardingSlides.lastIndex)
+                        tr("التالي", "Next") else tr("ابدأ الإنتاج", "Start creating"))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onFinish,
+                modifier = Modifier.heightIn(min = 48.dp)) { Text("تخطي") }
+        })
+}
+
+@Composable
+fun Dashboard(
+    projects: List<VideoProject>, padding: PaddingValues, notice: String,
+    onOpen: (String) -> Unit, onDelete: (String) -> Unit,
+    onDuplicate: (String) -> Unit, onBackup: () -> Unit, onRestore: () -> Unit,
+    onNew: () -> Unit = {},
+    onToggleArchive: (String) -> Unit = {},
+    backupReminder: Boolean = false,
+    backupIntervalDays: Int = 7
+) {
+    val context = LocalContext.current
+    var pendingDelete by remember { mutableStateOf<VideoProject?>(null) }
+    var statsProject by remember { mutableStateOf<VideoProject?>(null) }
+    var query by rememberSaveable { mutableStateOf("") }
+    var sortMode by rememberSaveable { mutableStateOf("recent") }
+    var showArchived by rememberSaveable { mutableStateOf(false) }
+    val visible = remember(projects, query, sortMode, showArchived) {
+        filterAndSortProjects(visibleProjects(projects, showArchived),
+            query, sortMode) }
+    val exportHistory = remember(projects) {
+        ExportHistoryStore(context).load() }
+    val totalScenes = remember(projects) {
+        projects.sumOf { it.scenes.size } }
+    val totalDurationSec = remember(projects) {
+        projects.sumOf { p -> p.scenes.sumOf { it.duration } } }
+    Column(Modifier.fillMaxSize().padding(padding)
+        .padding(horizontal = adaptiveScreenPadding(), vertical = 16.dp)) {
+        // 1.5 branded home header: gold gradient, app motif, live stats.
+        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(30.dp))
+            .background(cinemaBrush())
+            .border(1.5.dp, StudioGold.copy(alpha = 0.65f),
+                RoundedCornerShape(30.dp))) {
+            YemeniLattice(Modifier.fillMaxWidth().height(120.dp),
+                alpha = 0.13f, cellDp = 22)
+            GlobalSkyline41(Modifier.fillMaxWidth().height(118.dp)
+                .align(Alignment.BottomCenter))
+            Column(Modifier.padding(20.dp)
+                .padding(bottom = 74.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    GoldMedallion(Icons.Default.Movie,
+                        "استوديو الفيديو العربي", size = 58.dp)
+                    Column {
+                        Text(tr("مساحة إنتاجك", "Your production space"),
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = Color(0xFFEDEAF6))
+                        Text(tr("استوديو سينمائي عربي على هاتفك", "A cinematic video studio on your phone"),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = StudioGoldBright)
+                    }
+                }
+                Text("خطّط، اكتب، قسّم المشاهد، ثم صدّر فيديو MP4 " +
+                    "من هاتفك دون خادم ودون إنفاق.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color(0xFFC9C2DE))
+                Row(Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    MetaChip("${projects.size} مشروع", Icons.Default.VideoLibrary)
+                    MetaChip("$totalScenes مشهد",
+                        Icons.Default.Timeline)
+                    MetaChip(formatDuration(totalDurationSec),
+                        Icons.Default.Speed)
+                    MetaChip(tr("إنتاج محلي ١٠٠٪", "100% local"), Icons.Default.CloudOff)
+                }
+                // 2.2 workflow strip: the whole app in one glance.
+                Row(Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    editorSections.forEachIndexed { index, item ->
+                        if (index > 0) Text("‹",
+                            color = StudioGoldBright,
+                            fontWeight = FontWeight.Bold)
+                        MetaChip(sectionLabel41(item), sectionIcon(item))
+                    }
+                }
+            }
+            }
+        }
+        Spacer(Modifier.height(14.dp))
+        Row(Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = onBackup, enabled = projects.isNotEmpty(),
+                modifier = Modifier.heightIn(min = 48.dp)) {
+                Icon(Icons.Default.Backup, contentDescription = "نسخة احتياطية")
+                Spacer(Modifier.width(6.dp)); Text(tr("نسخة احتياطية", "Backup"))
+            }
+            OutlinedButton(onClick = onRestore,
+                modifier = Modifier.heightIn(min = 48.dp)) {
+                Icon(Icons.Default.Restore, contentDescription = "استعادة نسخة")
+                Spacer(Modifier.width(6.dp)); Text(tr("استعادة نسخة", "Restore"))
+            }
+            Button(onClick = onNew,
+                modifier = Modifier.heightIn(min = 48.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = StudioGoldBright,
+                    contentColor = StudioCharcoal)) {
+                Icon(Icons.Default.Add, contentDescription = tr("مشروع جديد", "New project"))
+                Spacer(Modifier.width(6.dp)); Text(tr("مشروع جديد", "New project"))
+            }
+        }
+        var showLinkMap by remember { mutableStateOf(false) }
+        OutlinedButton(onClick = { showLinkMap = true },
+            modifier = Modifier.heightIn(min = 48.dp)) {
+            Icon(Icons.Default.AccountTree,
+                contentDescription = tr("فحص ترابط الشاشات",
+                    "Check screen linkage"))
+            Spacer(Modifier.width(6.dp))
+            Text(tr("خريطة ترابط الشاشات", "Screen linkage map"))
+        }
+        if (showLinkMap) AlertDialog(
+            onDismissRequest = { showLinkMap = false },
+            title = { Text(tr("ترابط التطبيق بالكامل",
+                "Full app linkage")) },
+            text = { Column(
+                Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                appLinkMap41.forEach { (screen, links) ->
+                    Text("• $screen: $links",
+                        style = MaterialTheme.typography.bodySmall)
+                }
+                Text(tr("كل قسم يصل إلى الأقسام الأخرى من الشريط " +
+                    "السفلي وروابط السياق؛ لا شاشة يتيمة.",
+                    "Every section reaches the others via the bottom " +
+                    "bar and context links; no orphan screen."),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary)
+            } },
+            confirmButton = { TextButton(
+                onClick = { showLinkMap = false },
+                modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(tr("حسنًا", "OK")) } })
+        if (notice.isNotBlank()) {
+            Spacer(Modifier.height(8.dp))
+            Text(notice, color = MaterialTheme.colorScheme.primary,
+                style = MaterialTheme.typography.bodySmall)
+        }
+        if (backupReminder && projects.isNotEmpty()) {
+            Spacer(Modifier.height(8.dp))
+            StudioCard(highlighted = true) {
+                Row(verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Icon(Icons.Default.Backup,
+                        contentDescription = "تذكير النسخ الاحتياطي",
+                        tint = MaterialTheme.colorScheme.primary)
+                    Text("حان وقت النسخة الاحتياطية (فترتك: كل " +
+                        "$backupIntervalDays يوم؛ أو لم تأخذ واحدة " +
+                        "بعد). احفظ نسخة JSON الآن — روابط الوسائط " +
+                        "تُحفظ ولا تُنسخ الملفات نفسها.",
+                        Modifier.weight(1f),
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.SemiBold)
+                }
+                OutlinedButton(onClick = onBackup,
+                    modifier = Modifier.heightIn(min = 48.dp)) {
+                    Icon(Icons.Default.Backup,
+                        contentDescription = "نسخة احتياطية الآن")
+                    Spacer(Modifier.width(6.dp))
+                    Text("نسخة احتياطية الآن")
+                }
+            }
+        }
+        val recent = remember(projects) {
+            recentProjects(visibleProjects(projects, false), 5) }
+        if (recent.size > 1) {
+            Spacer(Modifier.height(12.dp))
+            Row(verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Icon(Icons.Default.History, contentDescription = "المشاريع الأخيرة",
+                    modifier = Modifier.size(20.dp))
+                Text(tr("أكمل من حيث توقفت", "Continue where you left off"), fontWeight = FontWeight.Bold)
+            }
+            Spacer(Modifier.height(6.dp))
+            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                recent.forEach { rp ->
+                    GlassCard(
+                        onClick = { onOpen(rp.id) },
+                        shape = RoundedCornerShape(24.dp),
+                        highlighted = false,
+                        modifier = Modifier.width(178.dp).heightIn(min = 48.dp)) {
+                        Column(Modifier.padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            ProjectThumbnail(rp)
+                            Text(rp.title, fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis)
+                            Text("${formatDuration(rp.scenes.sumOf { it.duration })}" +
+                                " • ${rp.scenes.size} مشاهد • ${rp.platform}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis)
+                        }
+                    }
+                }
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+        OutlinedTextField(query, { query = it },
+            label = { Text(tr("بحث في المشاريع", "Search projects")) }, singleLine = true,
+            placeholder = { Text("ابحث بالعنوان أو الأسلوب…") },
+            leadingIcon = { Icon(Icons.Default.Search,
+                contentDescription = "بحث") },
+            trailingIcon = if (query.isNotEmpty()) {
+                { GlassIconButton3D(
+                    icon = Icons.Default.Close,
+                    contentDescription = "مسح البحث",
+                    size = 38.dp,
+                    onClick = { query = "" }) }
+            } else null,
+            shape = RoundedCornerShape(18.dp),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 58.dp))
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            val activeChipBg = if (StudioPalette.tokens.isBrand)
+                StudioPalette.tokens.accentDeep else StudioGoldBright
+            val activeChipFg = if (StudioPalette.tokens.isBrand)
+                Color.White else StudioCharcoal
+            FilterChip(selected = showArchived,
+                onClick = { showArchived = !showArchived },
+                label = { Text("المؤرشفة (${projects.count { it.archived }})") },
+                leadingIcon = { Icon(Icons.Default.Archive,
+                    contentDescription = "إظهار المؤرشفة",
+                    modifier = Modifier.size(18.dp)) },
+                modifier = Modifier.heightIn(min = 48.dp),
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = activeChipBg,
+                    selectedLabelColor = activeChipFg,
+                    selectedLeadingIconColor = activeChipFg))
+            listOf("recent" to "الأحدث", "title" to "الاسم",
+                "scenes" to "الأكثر مشاهد",
+                "ready" to "الأقرب للإنتاج").forEach { (mode, label) ->
+                FilterChip(selected = sortMode == mode,
+                    onClick = { sortMode = mode }, label = { Text(label) },
+                    modifier = Modifier.heightIn(min = 48.dp),
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = activeChipBg,
+                        selectedLabelColor = activeChipFg))
+            }
+        }
+        Spacer(Modifier.height(14.dp))
+        if (visible.isEmpty()) {
+            EmptyState(Icons.Default.Movie,
+                if (projects.isEmpty()) "لا توجد مشاريع بعد"
+                else "لا نتائج مطابقة للبحث",
+                if (projects.isEmpty())
+                    "أنشئ مشروعك الأول أو ابدأ من قالب عام جاهز."
+                else "جرّب كلمة بحث أخرى أو امسح البحث.",
+                actionLabel = if (projects.isEmpty()) "إنشاء مشروع" else "مسح البحث",
+                onAction = if (projects.isEmpty()) onNew else ({ query = "" }))
+        } else {
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                items(visible, key = { it.id }) { p ->
+                    GlassCard(
+                        onClick = { onOpen(p.id) },
+                        shape = RoundedCornerShape(24.dp),
+                        highlighted = false,
+                        modifier = Modifier.fillMaxWidth()) {
+                        Row(Modifier.padding(16.dp),
+                            verticalAlignment = Alignment.CenterVertically) {
+                            ProjectThumbnail(p)
+                            Spacer(Modifier.width(10.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(p.title, fontWeight = FontWeight.Bold,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis)
+                                Spacer(Modifier.height(5.dp))
+                                Row(Modifier.horizontalScroll(
+                                        rememberScrollState()),
+                                    horizontalArrangement =
+                                        Arrangement.spacedBy(6.dp)) {
+                                    MetaChip(formatDuration(
+                                        p.scenes.sumOf { it.duration }),
+                                        Icons.Default.Speed)
+                                    MetaChip("${p.scenes.size} مشاهد",
+                                        Icons.Default.Timeline)
+                                    MetaChip(p.platform,
+                                        Icons.Default.AspectRatio)
+                                    MetaChip("${p.scenes.count {
+                                        it.imageUri.isNotBlank() ||
+                                            it.videoUri.isNotBlank() }}" +
+                                        "/${p.scenes.size} وسائط جاهزة",
+                                        Icons.Default.CheckCircle)
+                                }
+                                Spacer(Modifier.height(4.dp))
+                                Text(p.style,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis)
+                                if (p.archived ||
+                                    parseTags(p.tags).isNotEmpty()) {
+                                    Spacer(Modifier.height(4.dp))
+                                    Row(Modifier.horizontalScroll(
+                                            rememberScrollState()),
+                                        horizontalArrangement =
+                                            Arrangement.spacedBy(6.dp)) {
+                                        if (p.archived) MetaChip("مؤرشف",
+                                            Icons.Default.Archive)
+                                        parseTags(p.tags).forEach { tag ->
+                                            MetaChip("#$tag",
+                                                Icons.Default.Info)
+                                        }
+                                    }
+                                }
+                                if (p.scenes.isNotEmpty()) {
+                                    Spacer(Modifier.height(6.dp))
+                                    LinearProgressIndicator(
+                                        progress = { p.scenes.count {
+                                            it.imageUri.isNotBlank() ||
+                                                it.videoUri.isNotBlank()
+                                        }.toFloat() / p.scenes.size },
+                                        modifier = Modifier.fillMaxWidth()
+                                            .height(6.dp)
+                                            .clip(RoundedCornerShape(50)),
+                                        color = StudioGold,
+                                        trackColor = MaterialTheme
+                                            .colorScheme.surfaceVariant)
+                                }
+                            }
+                            IconButton(onClick = { onOpen(p.id) },
+                                modifier = Modifier.size(48.dp)) {
+                                Icon(Icons.Default.PlayArrow,
+                                    contentDescription =
+                                        "فتح محرر ${p.title}",
+                                    tint = MaterialTheme
+                                        .colorScheme.primary)
+                            }
+                            IconButton(onClick = { onDuplicate(p.id) },
+                                modifier = Modifier.size(48.dp)) {
+                                Icon(Icons.Default.ContentCopy,
+                                    contentDescription = "تكرار المشروع")
+                            }
+                            IconButton(onClick = { statsProject = p },
+                                modifier = Modifier.size(48.dp)) {
+                                Icon(Icons.Default.Info,
+                                    contentDescription =
+                                        "إحصاءات المشروع")
+                            }
+                            IconButton(onClick = { onToggleArchive(p.id) },
+                                modifier = Modifier.size(48.dp)) {
+                                Icon(Icons.Default.Archive,
+                                    contentDescription = if (p.archived)
+                                        "إلغاء أرشفة المشروع"
+                                        else "أرشفة المشروع")
+                            }
+                            IconButton(onClick = { pendingDelete = p },
+                                modifier = Modifier.size(48.dp)) {
+                                Icon(Icons.Default.Delete, contentDescription = "حذف")
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    statsProject?.let { target ->
+        val stats = projectStats(target,
+            exportsCountForProject(exportHistory, target.title))
+        AlertDialog(
+            onDismissRequest = { statsProject = null },
+            icon = { Icon(Icons.Default.Info,
+                contentDescription = "إحصاءات المشروع") },
+            title = { StudioDialogTitle(Icons.Default.Info,
+                "إحصاءات: ${target.title}") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    SummaryRow("المشاهد", "${stats.scenes}")
+                    SummaryRow("وسائط جاهزة",
+                        "${stats.readyMedia}/${stats.scenes}")
+                    SummaryRow("مشاهد بلا وسائط", "${stats.missingMedia}")
+                    SummaryRow("المدة الإجمالية",
+                        formatDuration(stats.durationSec))
+                    SummaryRow("أسطر الترجمة", "${stats.subtitleCues}")
+                    SummaryRow("مرات التصدير المسجلة",
+                        "${stats.exportsCount}")
+                    SummaryRow("الوسوم",
+                        parseTags(target.tags).joinToString("، ")
+                            .ifBlank { "لا وسوم" })
+                    SummaryRow("الحالة",
+                        if (target.archived) "مؤرشف" else "نشط")
+                }
+            },
+            confirmButton = { Button(onClick = { statsProject = null },
+                modifier = Modifier.heightIn(min = 48.dp)) {
+                Text("حسنًا") } })
+    }
+    pendingDelete?.let { target ->
+        AlertDialog(
+            onDismissRequest = { pendingDelete = null },
+            icon = { Icon(Icons.Default.Warning,
+                contentDescription = "تأكيد الحذف") },
+            title = { StudioDialogTitle(Icons.Default.Warning, "حذف المشروع؟") },
+            text = { Text("سيُحذف «${target.title}» من التطبيق. " +
+                "ملفات الوسائط الأصلية على هاتفك لا تُمس.") },
+            confirmButton = { TextButton(onClick = {
+                onDelete(target.id); pendingDelete = null },
+                modifier = Modifier.heightIn(min = 48.dp)) { Text("حذف") } },
+            dismissButton = { TextButton(onClick = { pendingDelete = null },
+                modifier = Modifier.heightIn(min = 48.dp)) {
+                Text("إلغاء") } })
+    }
+}
+
+@Composable
+fun ProjectThumbnail(project: VideoProject) {
+    val context = LocalContext.current
+    val uriString = project.scenes.firstOrNull { it.imageUri.isNotBlank() }?.imageUri
+    // 1.2: cache-first, downsampled to ~112px; LazyColumn already composes
+    // only visible rows, so off-screen thumbnails are never decoded.
+    val bitmap by produceState<Bitmap?>(
+        uriString?.let { ThumbnailCache.get(it, 112) }, uriString) {
+        if (value == null && !uriString.isNullOrBlank()) {
+            // 4.1: decode off the main thread (editor-open jank/ANR).
+            value = kotlinx.coroutines.withContext(
+                kotlinx.coroutines.Dispatchers.IO) {
+                decodeDownsampled(context, uriString, 112)
+            }?.also { ThumbnailCache.put(uriString, 112, it) }
+        }
+    }
+    val bmp = bitmap
+    if (bmp != null) {
+        Box(Modifier.size(64.dp).clip(RoundedCornerShape(16.dp))
+            .border(1.dp, StudioGold.copy(alpha = 0.55f),
+                RoundedCornerShape(16.dp))) {
+            Image(bmp.asImageBitmap(),
+                contentDescription = "صورة مصغرة لمشروع ${project.title}",
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop)
+            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(
+                listOf(Color.Transparent,
+                    StudioCharcoal.copy(alpha = 0.45f)))))
+        }
+    } else {
+        Box(Modifier.size(64.dp).clip(RoundedCornerShape(16.dp))
+            .background(Brush.linearGradient(listOf(
+                StudioGradientStart.copy(alpha = 0.55f), StudioCharcoal)))
+            .border(1.dp, StudioGold.copy(alpha = 0.45f),
+                RoundedCornerShape(16.dp)),
+            contentAlignment = Alignment.Center) {
+            if (!uriString.isNullOrBlank()) {
+                // Skeleton while the thumbnail decodes.
+                CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
+            } else {
+                Icon(Icons.Default.Movie,
+                    contentDescription = "مشروع بلا صورة مصغرة",
+                    tint = StudioGoldBright, modifier = Modifier.size(28.dp))
+            }
+        }
+    }
+}
+
+
+/** 2.1 scene thumbnail for scannable scene cards (same cache as projects). */
+@Composable
+fun SceneThumbnail(scene: Scene) {
+    val context = LocalContext.current
+    val uriString = scene.imageUri.ifBlank { null }
+    val bitmap by produceState<Bitmap?>(
+        uriString?.let { ThumbnailCache.get(it, 112) }, uriString) {
+        if (value == null && !uriString.isNullOrBlank()) {
+            // 4.1: decode off the main thread (editor-open jank/ANR).
+            value = kotlinx.coroutines.withContext(
+                kotlinx.coroutines.Dispatchers.IO) {
+                decodeDownsampled(context, uriString, 112)
+            }?.also { ThumbnailCache.put(uriString, 112, it) }
+        }
+    }
+    val bmp = bitmap
+    Box(Modifier.size(56.dp).clip(RoundedCornerShape(14.dp))
+        .background(Brush.linearGradient(listOf(
+            StudioGradientStart.copy(alpha = 0.55f), StudioCharcoal)))
+        .border(1.dp, StudioGold.copy(alpha = 0.45f),
+            RoundedCornerShape(14.dp)),
+        contentAlignment = Alignment.Center) {
+        if (bmp != null) Image(bmp.asImageBitmap(),
+            contentDescription = "صورة مصغرة للمشهد ${scene.title}",
+            modifier = Modifier.fillMaxSize(),
+            contentScale = ContentScale.Crop)
+        else Icon(
+            if (scene.videoUri.isNotBlank()) Icons.Default.VideoLibrary
+            else Icons.Default.Movie,
+            contentDescription = if (scene.videoUri.isNotBlank())
+                "مشهد فيديو" else "مشهد بلا صورة بعد",
+            tint = StudioGoldBright, modifier = Modifier.size(26.dp))
+    }
+}
+
+@Composable
+fun NewProjectDialog(
+    defaultPlatform: String = "YouTube 16:9",
+    onDismiss: () -> Unit,
+    onCreate: (VideoProject) -> Unit
+) {
+    var title by remember { mutableStateOf("") }
+    var platform by remember { mutableStateOf(defaultPlatform) }
+    var style by remember { mutableStateOf("سينمائي واقعي") }
+    var template by remember { mutableStateOf("blank") }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = { Icon(Icons.Default.Movie,
+            contentDescription = tr("مشروع جديد", "New project")) },
+        title = { StudioDialogTitle(Icons.Default.Movie,
+            tr("إنشاء مشروع فيديو", "Create video project")) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedTextField(title, { title = it },
+                    label = { Text(tr("عنوان المشروع", "Project title")) }, singleLine = true,
+                    modifier = Modifier.fillMaxWidth())
+                Text(tr("قالب جاهز (مشاهد وأسلوب معدّان مسبقًا)",
+                    "Ready template (scenes and style prepared)"))
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    templateKinds.forEach { (kind, label) ->
+                        if (kind == "recipe_muluk") Text(
+                            tr("قوالب يمنية (اختيارية)",
+                                "Yemeni templates (optional)"),
+                            fontWeight = FontWeight.Bold,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.primary)
+                        FilterChip(selected = template == kind,
+                            onClick = { template = kind },
+                            label = { Text(label, maxLines = 1,
+                                overflow = TextOverflow.Ellipsis) },
+                            modifier = Modifier.fillMaxWidth()
+                                .heightIn(min = 48.dp),
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = StudioGoldBright,
+                                selectedLabelColor = StudioCharcoal))
+                    }
+                }
+                Text(templateDescription(template),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                // 4.3: real template preview from the template itself.
+                if (template != "blank") {
+                    val preview = remember(template) {
+                        templateProject(template, "") }
+                    Row(Modifier.horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        MetaChip("${preview.scenes.size} مشهدًا",
+                            Icons.Default.Timeline)
+                        MetaChip(formatDuration(
+                            preview.scenes.sumOf { it.duration }),
+                            Icons.Default.Speed)
+                        MetaChip(preview.platform,
+                            Icons.Default.AspectRatio)
+                        if (preview.subtitlesSrt.isNotBlank()) MetaChip(
+                            "ترجمة موقوتة جاهزة", Icons.Default.Subtitles)
+                        if (preview.narration.isNotBlank()) MetaChip(
+                            "نص تعليق جاهز", Icons.Default.LibraryMusic)
+                    }
+                }
+                if (template == "blank") {
+                Text("المنصة")
+                Row(Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(selected = platform == "YouTube 16:9",
+                        onClick = { platform = "YouTube 16:9" },
+                        label = { Text("YouTube 16:9") },
+                        modifier = Modifier.heightIn(min = 48.dp),
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = StudioGoldBright,
+                            selectedLabelColor = StudioCharcoal))
+                    FilterChip(selected = platform == "Shorts 9:16",
+                        onClick = { platform = "Shorts 9:16" },
+                        label = { Text("Shorts 9:16") },
+                        modifier = Modifier.heightIn(min = 48.dp),
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = StudioGoldBright,
+                            selectedLabelColor = StudioCharcoal))
+                }
+                OutlinedTextField(style, { style = it },
+                    label = { Text(tr("الأسلوب البصري", "Visual style")) }, singleLine = true,
+                    modifier = Modifier.fillMaxWidth())
+                }
+            }
+        },
+        confirmButton = {
+            Button(onClick = {
+                val project = if (template == "blank")
+                    VideoProject(title = title.trim().ifBlank { "مشروع جديد" },
+                        platform = platform, style = style)
+                else templateProject(template, title.trim())
+                onCreate(project)
+            }, modifier = Modifier.heightIn(min = 48.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = StudioGoldBright,
+                    contentColor = StudioCharcoal)) {
+                    Text(tr("إنشاء", "Create")) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss,
+            modifier = Modifier.heightIn(min = 48.dp)) { Text("إلغاء") } }
+    )
+}
+
+@Composable
+fun ChoiceRow(label: String, options: List<Pair<String, String>>,
+              selected: String, onSelect: (String) -> Unit) {
+    Text(label, style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1, overflow = TextOverflow.Ellipsis)
+    Row(
+        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        options.forEach { (value, text) ->
+            FilterChip(selected = selected == value,
+                onClick = { onSelect(value) }, label = { Text(text,
+                    fontWeight = if (selected == value)
+                        FontWeight.Bold else FontWeight.Normal) },
+                modifier = Modifier.heightIn(min = 48.dp),
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = StudioGoldBright,
+                    selectedLabelColor = StudioCharcoal))
+        }
+    }
+}
+
+
+// ---------------------------------------------------------------------------
+// Project editor: stages 5-11 UI
+// ---------------------------------------------------------------------------
+
+@OptIn(UnstableApi::class)
+/**
+ * 5.0 typing-lag isolation: the editor edits a LOCAL project state, so
+ * every keystroke recomposes only the editor — never the app shell,
+ * dashboard, or save serialization. Changes sync upward debounced
+ * (450 ms) and flush on dispose (back navigation loses nothing).
+ */
+@Composable
+fun ProjectEditor(
+    project: VideoProject, modifier: Modifier = Modifier,
+    section: EditorSection = EditorSection.SCENES,
+    onNavigate: (EditorSection) -> Unit = {},
+    dismissedHints: Set<String> = emptySet(),
+    onDismissHint: (EditorSection) -> Unit = {},
+    onUndoNotice: (String, () -> Unit) -> Unit = { _, _ -> },
+    onBackHome: () -> Unit = {},
+    onAssistant: () -> Unit = onBackHome,
+    appSettings: AppSettings = AppSettings(),
+    onChange: (VideoProject) -> Unit
+) {
+    var local by remember(project.id) { mutableStateOf(project) }
+    val latestLocal = rememberUpdatedState(local)
+    val latestOnChange = rememberUpdatedState(onChange)
+    LaunchedEffect(local) {
+        if (local != project) {
+            kotlinx.coroutines.delay(450)
+            latestOnChange.value(latestLocal.value)
+        }
+    }
+    DisposableEffect(project.id) {
+        onDispose { latestOnChange.value(latestLocal.value) }
+    }
+    ProjectEditorContent(
+        project = local, modifier = modifier, section = section,
+        onNavigate = onNavigate, dismissedHints = dismissedHints,
+        onDismissHint = onDismissHint, onUndoNotice = onUndoNotice,
+        onBackHome = onBackHome, onAssistant = onAssistant,
+        appSettings = appSettings,
+        onChange = { local = it })
+}
+
+@OptIn(UnstableApi::class)
+@Composable
+fun ProjectEditorContent(
+    project: VideoProject, modifier: Modifier = Modifier,
+    section: EditorSection = EditorSection.SCENES,
+    onNavigate: (EditorSection) -> Unit = {},
+    dismissedHints: Set<String> = emptySet(),
+    onDismissHint: (EditorSection) -> Unit = {},
+    onUndoNotice: (String, () -> Unit) -> Unit = { _, _ -> },
+    onBackHome: () -> Unit = {},
+    onAssistant: () -> Unit = onBackHome,
+    appSettings: AppSettings = AppSettings(),
+    onChange: (VideoProject) -> Unit
+) {
+    val context = LocalContext.current
+    val haptics = LocalHapticFeedback.current
+    var exportMessage by remember(project.id) { mutableStateOf("") }
+    val narrationPicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            runCatching { context.contentResolver.takePersistableUriPermission(
+                uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+            onChange(project.copy(narrationAudioUri = uri.toString()))
+        }
+    }
+    val musicPicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            runCatching { context.contentResolver.takePersistableUriPermission(
+                uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+            onChange(project.copy(musicAudioUri = uri.toString()))
+        }
+    }
+    val watermarkPicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            runCatching { context.contentResolver.takePersistableUriPermission(
+                uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+            onChange(project.copy(watermarkUri = uri.toString()))
+        }
+    }
+    // 2.0 re-link: when a media URI loses permission/file, pick it again.
+    var pendingRelink by remember { mutableStateOf<MediaBinEntry?>(null) }
+    val relinkPicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()) { uri ->
+        val entry = pendingRelink
+        pendingRelink = null
+        if (uri != null && entry != null) {
+            runCatching { context.contentResolver.takePersistableUriPermission(
+                uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+            onChange(relinkMediaEntry(project, entry, uri.toString()))
+            exportMessage = "أُعيد ربط ${entry.label} بنجاح"
+        }
+    }
+    val promptFileSaver = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("text/plain")) { uri ->
+        if (uri != null) {
+            val ok = runCatching {
+                context.contentResolver.openOutputStream(uri)?.use {
+                    it.write(buildPromptPack(project).toByteArray(Charsets.UTF_8))
+                } ?: error("no stream")
+            }.isSuccess
+            exportMessage = if (ok) "حُفظ ملف البرومبتات على الهاتف"
+                else "تعذر حفظ ملف البرومبتات"
+        }
+    }
+    // 1.4 bulk add: pick many images, one scene each.
+    val bulkImagesPicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+        if (uris.isNotEmpty()) {
+            uris.forEach { uri -> runCatching {
+                context.contentResolver.takePersistableUriPermission(uri,
+                    android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION) } }
+            val added = scenesFromImageUris(
+                uris.map { it.toString() }, project.scenes.size,
+                durationSec = appSettings.defaultSceneDurationSec,
+                motion = appSettings.defaultSceneMotion,
+                transition = appSettings.defaultSceneTransition)
+            onChange(project.copy(scenes = project.scenes + added))
+            exportMessage = "أُضيف ${added.size} مشهد من الصور المختارة"
+        }
+    }
+    val srtImporter = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            val text = runCatching {
+                context.contentResolver.openInputStream(uri)?.use {
+                    it.readBytes().toString(Charsets.UTF_8)
+                }
+            }.getOrNull()
+            if (text != null) onChange(project.copy(subtitlesSrt = text))
+            else exportMessage = "تعذر قراءة ملف الترجمة"
+        }
+    }
+    val srtExporter = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/x-subrip")) { uri ->
+        if (uri != null) runCatching {
+            context.contentResolver.openOutputStream(uri)?.use {
+                it.write(project.subtitlesSrt.toByteArray(Charsets.UTF_8))
+            }
+        }
+    }
+
+    var pendingSubtitleText by remember { mutableStateOf("") }
+    val subtitleTextSaver = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("text/plain")) { uri ->
+        if (uri != null) {
+            val ok = runCatching {
+                context.contentResolver.openOutputStream(uri)?.use {
+                    it.write(pendingSubtitleText.toByteArray(Charsets.UTF_8))
+                } ?: error("no stream")
+            }.isSuccess
+            exportMessage = if (ok) "حُفظ ملف الترجمة على الهاتف"
+                else "تعذر حفظ ملف الترجمة"
+        }
+    }
+    var completedExportPath by remember(project.id) {
+        mutableStateOf<String?>(null) }
+    val historyStore = remember { ExportHistoryStore(context) }
+    var exportHistory by remember { mutableStateOf(historyStore.load()) }
+    var probeLines by remember(project.id) {
+        mutableStateOf<List<String>>(emptyList()) }
+    var lastExportPath by remember(project.id) { mutableStateOf(
+        exportHistory.firstOrNull {
+            it.projectTitle == project.title &&
+                File(it.filePath).exists() }?.filePath) }
+    var exporting by remember { mutableStateOf(false) }
+    var exportProgress by remember { mutableStateOf<Int?>(null) }
+    var cancelRequested by remember { mutableStateOf(false) }
+    var exportQueue by remember { mutableStateOf<List<VideoProject>>(emptyList()) }
+    var exportingTitle by remember { mutableStateOf("") }
+    var exportStartedMs by remember { mutableStateOf(0L) }
+    var etaSmoothSec by remember { mutableStateOf<Int?>(null) }
+    var pendingValidation by remember { mutableStateOf<ExportValidation?>(null) }
+    var pendingBoth by remember { mutableStateOf(false) }
+    var pendingQuick by remember { mutableStateOf(false) }
+    var qcReport by remember { mutableStateOf<String?>(null) }
+    var selectedSceneId by remember(project.id) {
+        mutableStateOf<String?>(null) }
+    // 2.2: expanded scenes hoisted so switching sections keeps them open.
+    var expandedSceneIds by remember(project.id) {
+        mutableStateOf<Set<String>>(emptySet()) }
+    // 4.3 hoisted so cross-links can reveal scenes beyond page one.
+    var visibleSceneCount by remember(project.id) { mutableStateOf(30) }
+    var showMore51 by remember(project.id) { mutableStateOf(false) }
+    // 5.6 DeepCore: batch duration scale dialog percent (null = closed).
+    var pendingScalePercent by remember(project.id) {
+        mutableStateOf<Int?>(null) }
+    var timelineZoom by rememberSaveable { mutableStateOf(1f) }
+    var previewPlayer by remember { mutableStateOf<MediaPlayer?>(null) }
+    var previewLabel by remember { mutableStateOf("") }
+
+    val exportPollHandler = remember { Handler(Looper.getMainLooper()) }
+    val activeExportPoll = remember { arrayOfNulls<Runnable>(1) }
+    DisposableEffect(Unit) {
+        onDispose {
+            activeExportPoll[0]?.let { exportPollHandler.removeCallbacks(it) }
+            activeExportPoll[0] = null
+            runCatching { previewPlayer?.release() }
+            previewPlayer = null
+        }
+    }
+    fun toggleAudioPreview(uriString: String, label: String) {
+        // 1.2: one reused MediaPlayer instance (reset between sources)
+        // instead of allocating/releasing a player per preview.
+        val player = previewPlayer ?: MediaPlayer().also { previewPlayer = it }
+        if (previewLabel == label) {
+            runCatching { if (player.isPlaying) player.pause() else player.start() }
+            return
+        }
+        val ok = runCatching {
+            player.reset()
+            player.setDataSource(context, Uri.parse(uriString))
+            player.setOnCompletionListener { previewLabel = "" }
+            player.setOnErrorListener { _, _, _ -> previewLabel = ""; true }
+            player.prepare()
+            player.start()
+        }.isSuccess
+        previewLabel = if (ok) label else ""
+        if (!ok) exportMessage = "تعذر تشغيل المعاينة الصوتية"
+    }
+
+    val beginExportHolder = remember { arrayOfNulls<(VideoProject) -> Unit>(1) }
+    val notificationPermission = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()) { }
+    val mp4Exporter = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("video/mp4")) { uri ->
+        val sourcePath = completedExportPath
+        if (uri != null && sourcePath != null) {
+            runCatching {
+                File(sourcePath).inputStream().use { input ->
+                    context.contentResolver.openOutputStream(uri)?.use { output ->
+                        input.copyTo(output)
+                    } ?: error("تعذر فتح ملف الحفظ")
+                }
+            }.onSuccess { exportMessage = "تم حفظ الفيديو MP4 على الهاتف" }
+             .onFailure { exportMessage = "فشل نسخ الفيديو: ${it.localizedMessage}" }
+        }
+        completedExportPath = null
+    }
+    fun beginExport(targetIn: VideoProject = project) {
+        // 2.0 real preflight: storage + codec, with 720p fallback.
+        // 4.1: codec/storage probing must never crash the editor.
+        val preflight = runCatching { preflightExport(context, targetIn) }
+            .getOrElse {
+                exportMessage = "تعذر فحص جهاز التصدير: " +
+                    (it.localizedMessage ?: "خطأ غير معروف")
+                return
+            }
+        val target = preflight.adjustedProject
+        if (preflight.availableBytes in 0 until (preflight.estimatedBytes * 12 / 10)) {
+            exportMessage = preflight.notes.joinToString("\n")
+            exportQueue = emptyList()
+            return
+        }
+        if (preflight.notes.isNotEmpty()) {
+            exportMessage = preflight.notes.joinToString("\n")
+        }
+        if (Build.VERSION.SDK_INT >= 33) {
+            runCatching {
+                notificationPermission.safeLaunch(
+                    android.Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
+        exporting = true
+        etaSmoothSec = null
+        Thread { runCatching { warmMediaCaches(context, target) } }.start()
+        exportStartedMs = System.currentTimeMillis()
+        cancelRequested = false
+        exportProgress = null
+        exportingTitle = target.title
+        exportMessage = "جارٍ تجهيز الفيديو (${target.platform})..."
+        val projectFile = File(context.cacheDir, "export_project.json")
+        runCatching {
+            projectFile.writeText(
+                serializeProjects(listOf(target)), Charsets.UTF_8)
+        }.onFailure {
+            exporting = false
+            exportMessage = "تعذر تجهيز بيانات التصدير: ${it.localizedMessage}"
+            return
+        }
+        ExportState.reset()
+        val intent = Intent(context, ExportService::class.java)
+            .putExtra(ExportService.EXTRA_PROJECT_FILE, projectFile.absolutePath)
+        val started = runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                context.startForegroundService(intent)
+            } else {
+                context.startService(intent)
+            }
+        }.isSuccess
+        if (!started) {
+            exporting = false
+            exportMessage = "تعذر بدء خدمة التصدير"
+            return
+        }
+        // Poll shared export state until the service finishes.
+        activeExportPoll[0]?.let { exportPollHandler.removeCallbacks(it) }
+        val poll = object : Runnable {
+            override fun run() {
+                exportProgress = ExportState.progress
+                etaSmoothSec = smoothEtaSeconds(etaSmoothSec,
+                    exportEtaSeconds(
+                        System.currentTimeMillis() - exportStartedMs,
+                        ExportState.progress))
+                if (ExportState.status.isNotBlank()) {
+                    exportMessage = ExportState.status
+                }
+                val finishedPath = ExportState.resultPath
+                val failureMessage = ExportState.error
+                when {
+                    finishedPath != null -> {
+                        ExportState.resultPath = null
+                        activeExportPoll[0] = null
+                        exporting = false
+                        exportProgress = null
+                        // 3.2: real measured export duration for Settings.
+                        PerfLog.record("إنتاج الفيديو",
+                            System.currentTimeMillis() - exportStartedMs)
+                        completedExportPath = finishedPath
+                        lastExportPath = finishedPath
+                        runCatching { haptics.performIf(
+                            appSettings.haptics,
+                            HapticFeedbackType.LongPress) }
+                        val outFile = File(finishedPath)
+                        val displayName = exportFileName(target,
+                            target.filenameTemplate,
+                            SimpleDateFormat("yyyyMMdd", Locale.US)
+                                .format(Date())) + ".mp4"
+                        val (pw, ph) = outputSizeFor(
+                            target.platform, target.resolution)
+                        val expectedSec = target.scenes.filter {
+                            it.imageUri.isNotBlank() || it.videoUri.isNotBlank()
+                        }.sumOf { it.duration }
+                        exportMessage = "اكتمل إنتاج الفيديو، جارٍ حفظه " +
+                            "في معرض الهاتف (Movies/ArabicVideoStudio)..."
+                        Thread {
+                            val probed = runCatching { probeExportedFile(
+                                finishedPath, expectedSec, pw, ph) }
+                                .getOrDefault(listOf(
+                                    "✗ تعذر فحص الملف المُصدَّر"))
+                            val mediaUri = runCatching {
+                                saveToMediaStore(context, outFile, displayName)
+                            }.getOrNull()
+                            val record = ExportRecord(
+                                projectTitle = target.title,
+                                filePath = finishedPath,
+                                mediaUri = mediaUri?.toString() ?: "",
+                                sizeBytes = outFile.length(),
+                                durationSec = expectedSec,
+                                width = pw, height = ph,
+                                timestampMs = System.currentTimeMillis())
+                            val updatedHistory = runCatching {
+                                historyStore.add(record, appSettings.exportHistoryLimit)
+                            }.getOrNull()
+                            val doneMsg = if (mediaUri != null)
+                                "اكتمل الإنتاج وحُفظ في المعرض: " +
+                                    "Movies/ArabicVideoStudio/$displayName"
+                            else "اكتمل الإنتاج؛ احفظ نسخة من قسم " +
+                                "المعاينة (الحفظ التلقائي للمعرض " +
+                                "يتطلب أندرويد 10+)"
+                            exportPollHandler.post {
+                                probeLines = probed
+                                if (updatedHistory != null) exportHistory = updatedHistory
+                                exportMessage = doneMsg
+                            }
+                        }.start()
+                        val next = exportQueue.firstOrNull()
+                        if (next != null) {
+                            exportQueue = exportQueue.drop(1)
+                            beginExportHolder[0]?.invoke(next)
+                        }
+                    }
+                    failureMessage != null || (ExportState.cancelRequested && !ExportState.running) -> {
+                        ExportState.error = null
+                        activeExportPoll[0] = null
+                        exporting = false
+                        exportProgress = null
+                        exportQueue = emptyList()
+                        exportMessage = if (cancelRequested ||
+                            ExportState.cancelRequested) "أُلغي إنتاج الفيديو"
+                            else "تعذر إنتاج الفيديو: ${failureMessage ?: "خطأ غير معروف"}"
+                    }
+                    else -> exportPollHandler.postDelayed(this, 250)
+                }
+            }
+        }
+        activeExportPoll[0] = poll
+        exportPollHandler.postDelayed(poll, 250)
+    }
+
+    beginExportHolder[0] = { target -> beginExport(target) }
+
+    fun beginExportBoth() {
+        val otherPlatform = if (project.platform.contains("9:16"))
+            "YouTube 16:9" else "Shorts 9:16"
+        exportQueue = listOf(project.copy(platform = otherPlatform))
+        beginExport(project)
+    }
+
+    // 1.1 undo/redo for scene edits (in-memory snapshot stacks)
+    var undoStack by remember(project.id) { mutableStateOf<List<List<Scene>>>(emptyList()) }
+    var redoStack by remember(project.id) { mutableStateOf<List<List<Scene>>>(emptyList()) }
+    fun updateScenes(scenes: List<Scene>) {
+        if (scenes != project.scenes) {
+            undoStack = (undoStack + listOf(project.scenes)).takeLast(50)
+            redoStack = emptyList()
+        }
+        onChange(project.copy(scenes = scenes))
+    }
+    fun undoScenes() {
+        val previous = undoStack.lastOrNull() ?: return
+        undoStack = undoStack.dropLast(1)
+        redoStack = redoStack + listOf(project.scenes)
+        onChange(project.copy(scenes = previous))
+    }
+    fun redoScenes() {
+        val next = redoStack.lastOrNull() ?: return
+        redoStack = redoStack.dropLast(1)
+        undoStack = undoStack + listOf(project.scenes)
+        onChange(project.copy(scenes = next))
+    }
+
+    // Keep the screen awake while exporting or previewing.
+    DisposableEffect(exporting, section) {
+        val window = (context as? Activity)?.window
+        if (exporting || section == EditorSection.PREVIEW) {
+            window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
+        onDispose {
+            window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
+    }
+    // 2.2: one scroll state per section, hoisted above the section
+    // switch so each section keeps its scroll position when revisited.
+    val scenesScroll = rememberScrollState()
+    val audioScroll = rememberScrollState()
+    val subtitlesScroll = rememberScrollState()
+    val exportScroll = rememberScrollState()
+    val previewScroll = rememberScrollState()
+    val sectionScroll = when (section) {
+        EditorSection.SCENES -> scenesScroll
+        EditorSection.AUDIO -> audioScroll
+        EditorSection.SUBTITLES -> subtitlesScroll
+        EditorSection.EXPORT -> exportScroll
+        EditorSection.PREVIEW -> previewScroll
+    }
+    // 2.2 cross-link target: select + expand a scene, then show scenes.
+    fun openSceneAt(index: Int, announce: Boolean = true) {
+        project.scenes.getOrNull(index)?.let { target ->
+            selectedSceneId = target.id
+            expandedSceneIds = expandedSceneIds + target.id
+            // 4.3: reveal the target card even beyond the first page.
+            if (visibleSceneCount < index + 1)
+                visibleSceneCount = index + 1
+            if (announce) exportMessage =
+                "المشهد ${index + 1}: ${target.title} " +
+                "محدد وموسّع في قائمة المشاهد"
+        }
+        onNavigate(EditorSection.SCENES)
+    }
+    // 5.1 speed: warm media caches in parallel as soon as the editor
+    // opens, so preflight/export never wait on cold duration/thumbnail IO.
+    LaunchedEffect(project.id) {
+        Thread { runCatching { warmMediaCaches(context, project) } }
+            .start() }
+    Box(modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize().verticalScroll(sectionScroll)
+        .padding(horizontal = adaptiveScreenPadding(), vertical = 16.dp)) {
+      // 5.1 reference editor: preview, timeline, audio bar, tool tiles.
+      EditorHeader51(project, onNavigate, onAssistant) { index ->
+          openSceneAt(index) }
+      Spacer(Modifier.height(14.dp))
+      EditorContextHeader(project, section, onNavigate, onBackHome)
+      // 1.4 first-visit contextual tip per section (dismissible, persisted)
+      if (section.name !in dismissedHints) {
+          sectionHints[section]?.let { hint ->
+              TipBanner(hint) { onDismissHint(section) }
+          }
+      }
+      if (section == EditorSection.SCENES) {
+        SectionHeader(Icons.Default.Tune, tr("إعدادات المشروع والمشاهد", "Project & scenes"),
+            "الاسم والمنصة والأسلوب ونص التعليق، ثم الخط الزمني والمشاهد")
+        Deep3SummaryCard(tr("الخط الزمني", "Timeline"),
+            remember(project) { runCatching { listOf(
+                deep3TimelineSummary(project),
+                deep3RecipeTagsSummary(project)) }
+                .getOrDefault(emptyList()) })
+        Spacer(Modifier.height(12.dp))
+        DeepPlusAdviceCard(tr("جاهزية المشاهد", "Scene readiness"),
+            remember(project) { runCatching {
+                deepPlusSceneReadiness(project)
+            }.getOrDefault(emptyList()) }) { onNavigate(it.section) }
+        Spacer(Modifier.height(12.dp))
+        // 5.6 DeepCore: real undo/redo depths + batch duration scaling.
+        DeepCoreHistoryCard(undoStack.size, redoStack.size,
+            onUndo = { undoScenes() }, onRedo = { redoScenes() })
+        Spacer(Modifier.height(12.dp))
+        Deep3DButton51(
+            tr("تكبير/تصغير مدد كل المشاهد", "Scale all scene durations"),
+            Icons.Default.Speed, Modifier.fillMaxWidth()) {
+            pendingScalePercent = 125 }
+        Spacer(Modifier.height(12.dp))
+        val scalePercent = pendingScalePercent
+        if (scalePercent != null) {
+            val scaled = remember(project.scenes, scalePercent) {
+                runCatching {
+                    deepenCoreScaledDurations(project.scenes, scalePercent)
+                }.getOrDefault(project.scenes.map { it.duration }) }
+            AlertDialog(
+                onDismissRequest = { pendingScalePercent = null },
+                title = { Text("مدد المشاهد جماعيًا") },
+                text = { Column(
+                    verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("المشاهد المقفلة تحتفظ بمدتها. " +
+                        "المدة الكلية: ${project.scenes.sumOf { it.duration }} " +
+                        "← ${scaled.sum()} ثانية. التراجع متاح بعد التطبيق.")
+                    Row(Modifier.horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf(50, 75, 125, 150, 200).forEach { pct ->
+                            FilterChip(selected = scalePercent == pct,
+                                onClick = { pendingScalePercent = pct },
+                                label = { Text("$pct٪") },
+                                modifier = Modifier.heightIn(min = 48.dp))
+                        }
+                    }
+                } },
+                confirmButton = { Button(onClick = {
+                    updateScenes(project.scenes.mapIndexed { i, s ->
+                        if (s.locked) s
+                        else s.copy(duration = scaled.getOrElse(i) {
+                            s.duration }) })
+                    exportMessage =
+                        "طُبّق تكبير المدد $scalePercent٪ (المقفل لم يتغير)"
+                    pendingScalePercent = null
+                }, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text("تطبيق") } },
+                dismissButton = { TextButton(
+                    onClick = { pendingScalePercent = null },
+                    modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text("إلغاء") } })
+        }
+        val savedTime = remember(project.updatedAt) {
+            if (project.updatedAt > 0) SimpleDateFormat("HH:mm:ss", Locale.US)
+                .format(Date(project.updatedAt)) else ""
+        }
+        Row(verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("حُفظ تلقائيًا على الهاتف" +
+                if (savedTime.isNotBlank()) " • آخر حفظ $savedTime" else "",
+                Modifier.weight(1f),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.primary, maxLines = 2)
+            TextButton(onClick = { undoScenes() },
+                enabled = undoStack.isNotEmpty(),
+                modifier = Modifier.heightIn(min = 48.dp)) {
+                Icon(Icons.Default.Restore, contentDescription = "تراجع")
+                Text("تراجع") }
+            TextButton(onClick = { redoScenes() },
+                enabled = redoStack.isNotEmpty(),
+                modifier = Modifier.heightIn(min = 48.dp)) {
+                Icon(Icons.Default.RestartAlt, contentDescription = "إعادة")
+                Text("إعادة") }
+        }
+        OutlinedTextField(project.title, { onChange(project.copy(title = it)) },
+            label = { Text("اسم المشروع") }, modifier = Modifier.fillMaxWidth())
+        Spacer(Modifier.height(8.dp))
+        ChoiceRow("المنصة",
+            listOf("YouTube 16:9" to "YouTube 16:9",
+                "Shorts 9:16" to "Shorts 9:16",
+                "TikTok 9:16" to "TikTok 9:16",
+                "Facebook 16:9" to "Facebook 16:9"),
+            project.platform) { onChange(project.copy(platform = it)) }
+        // 5.1: essential fields first; advanced behind «المزيد».
+        Deep3DButton51(if (showMore51) tr("إخفاء المزيد", "Hide more")
+            else tr("المزيد: الأسلوب والشخصية والوسوم", "More options"),
+            Icons.Default.Tune, Modifier.fillMaxWidth()) {
+            showMore51 = !showMore51 }
+        Spacer(Modifier.height(8.dp))
+        if (showMore51) {
+        OutlinedTextField(project.style, { onChange(project.copy(style = it)) },
+            label = { Text("الأسلوب البصري") }, modifier = Modifier.fillMaxWidth())
+        Spacer(Modifier.height(8.dp))
+        OutlinedTextField(project.tags, { onChange(project.copy(tags = it)) },
+            label = { Text("وسوم المشروع (افصل بفاصلة)") },
+            placeholder = { Text(tr("وثائقي، سفر، تعليم","documentary, travel, education")) },
+            modifier = Modifier.fillMaxWidth(), singleLine = true)
+        Row(verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                .clickable {
+                    onChange(project.copy(archived = !project.archived)) }) {
+            Icon(Icons.Default.Archive,
+                contentDescription = "أرشفة المشروع",
+                tint = MaterialTheme.colorScheme.primary)
+            Spacer(Modifier.width(8.dp))
+            Text(if (project.archived)
+                    "المشروع مؤرشف (مخفي من الرئيسية)"
+                else "أرشفة المشروع (إخفاؤه من الرئيسية)",
+                Modifier.weight(1f),
+                style = MaterialTheme.typography.bodySmall)
+            Switch(checked = project.archived,
+                onCheckedChange = {
+                    onChange(project.copy(archived = it)) })
+        }
+        // 2.3 character consistency sheet, included in the prompt pack.
+        StudioCard {
+            Row(verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(Icons.Default.AutoAwesome,
+                    contentDescription = "ورقة ثبات الشخصية",
+                    tint = MaterialTheme.colorScheme.primary)
+                Text("ورقة ثبات الشخصية",
+                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.titleMedium)
+            }
+            Text("تُرفق بحزمة البرومبتات لتبقى الشخصية ثابتة في كل مشهد.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            OutlinedTextField(project.characterName,
+                { onChange(project.copy(characterName = it)) },
+                label = { Text("اسم الشخصية") },
+                modifier = Modifier.fillMaxWidth(), singleLine = true)
+            OutlinedTextField(project.characterAppearance,
+                { onChange(project.copy(characterAppearance = it)) },
+                label = { Text("المظهر (وجه، شعر، عمر)") },
+                modifier = Modifier.fillMaxWidth(), minLines = 2)
+            OutlinedTextField(project.characterClothing,
+                { onChange(project.copy(characterClothing = it)) },
+                label = { Text("الملابس والألوان") },
+                modifier = Modifier.fillMaxWidth(), minLines = 2)
+            OutlinedTextField(project.characterVoiceNotes,
+                { onChange(project.copy(characterVoiceNotes = it)) },
+                label = { Text("ملاحظات الصوت") },
+                modifier = Modifier.fillMaxWidth(), singleLine = true)
+            CharacterReferencesRow(project, onChange,
+                onMessage = { exportMessage = it })
+        }
+        Spacer(Modifier.height(8.dp))
+        StyleLockCard(project, onChange)
+        Spacer(Modifier.height(8.dp))
+        TaifStudioCard(
+            project = project,
+            onChange = onChange,
+            onMessage = { exportMessage = it }
+        )
+        Spacer(Modifier.height(8.dp))
+        }
+        OutlinedTextField(project.narration, { onChange(project.copy(narration = it)) },
+            label = { Text("نص التعليق الصوتي") }, modifier = Modifier.fillMaxWidth(),
+            minLines = 4)
+        OutlinedButton(onClick = {
+            onChange(project.copy(narration = buildNarrationDraft(project)))
+        }, enabled = project.scenes.isNotEmpty(),
+            modifier = Modifier.heightIn(min = 48.dp)) {
+            Icon(Icons.Default.AutoAwesome, contentDescription = "مسودة تعليق")
+            Spacer(Modifier.width(6.dp))
+            Text("مسودة تعليق من المشاهد (محلي)")
+        }
+        // 2.0 narration tools: word count, speaking estimate, teleprompter,
+        // find/replace in the script.
+        val narrationWords = remember(project.narration) {
+            countWords(project.narration) }
+        val speakingSec = remember(project.narration) {
+            estimateSpeakingSeconds(project.narration) }
+        val scenesSec = remember(project.scenes) {
+            project.scenes.sumOf { it.duration } }
+        Text("نص التعليق: $narrationWords كلمة • قراءته نحو " +
+            "${formatDuration(speakingSec)} بسرعة وثائقية" +
+            if (scenesSec > 0) " • مدة المشاهد ${formatDuration(scenesSec)}"
+            else "",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+        var showTeleprompter by remember { mutableStateOf(false) }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = { showTeleprompter = true },
+                enabled = project.narration.isNotBlank(),
+                modifier = Modifier.heightIn(min = 48.dp)) {
+                Icon(Icons.Default.RecordVoiceOver,
+                    contentDescription = "ملقّن القراءة")
+                Spacer(Modifier.width(6.dp)); Text("ملقّن القراءة للتسجيل")
+            }
+        }
+        if (showTeleprompter) TeleprompterDialog(
+            text = project.narration,
+            onDismiss = { showTeleprompter = false })
+        var scriptFind by remember { mutableStateOf("") }
+        var scriptReplace by remember { mutableStateOf("") }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(scriptFind, { scriptFind = it },
+                label = { Text("بحث في النص") },
+                modifier = Modifier.weight(1f), singleLine = true)
+            OutlinedTextField(scriptReplace, { scriptReplace = it },
+                label = { Text("استبدال بـ") },
+                modifier = Modifier.weight(1f), singleLine = true)
+            OutlinedButton(onClick = {
+                val (newText, count) = replaceTextCounted(
+                    project.narration, scriptFind, scriptReplace)
+                if (count > 0) {
+                    onChange(project.copy(narration = newText))
+                    exportMessage = "استُبدل $count موضع في نص التعليق"
+                } else exportMessage = "لم يُعثر على النص المطلوب"
+            }, enabled = scriptFind.isNotEmpty(),
+                modifier = Modifier.heightIn(min = 48.dp)) {
+                Text("استبدال الكل")
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+
+      }
+      if (section == EditorSection.EXPORT) {
+        SectionHeader(Icons.Default.SmartDisplay, tr("التصدير", "Export"),
+            "إعدادات الإخراج وإنتاج MP4 وتقرير الجودة")
+        // 5.2 deepening pack: project health + next steps (محمد's code).
+        val deepenReport = remember(project) {
+            runCatching { analyzeProjectDeepen(project) }.getOrNull() }
+        if (deepenReport != null) {
+            DeepHealthCard(report = deepenReport) { issue ->
+                val idx = issue.sceneIndex
+                if (idx != null && issue.section == EditorSection.SCENES) {
+                    openSceneAt(idx)
+                } else {
+                    if (idx != null) project.scenes.getOrNull(idx)?.let {
+                        selectedSceneId = it.id }
+                    onNavigate(issue.section)
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+            DeepNextStepsCard(
+                steps = remember(project) {
+                    runCatching { deepenNextSteps(project) }
+                        .getOrDefault(emptyList()) }) { step ->
+                val idx = step.sceneIndex
+                if (idx != null && step.section == EditorSection.SCENES) {
+                    openSceneAt(idx)
+                } else {
+                    if (idx != null) project.scenes.getOrNull(idx)?.let {
+                        selectedSceneId = it.id }
+                    onNavigate(step.section)
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+            // 5.2 DeepPlus: export advice by device + publishing list.
+            DeepPlusAdviceCard(
+                tr("نصائح ذكية", "Smart advice"),
+                remember(project) { runCatching {
+                    listOf(deepPlusExportAdvice(project,
+                        readDeviceProfile(context)),
+                        deepPlusVoiceCoverage(project),
+                        deepPlusSubtitleAdvice(project))
+                }.getOrDefault(emptyList()) }) { onNavigate(it.section) }
+            Spacer(Modifier.height(12.dp))
+            DeepPlusChecklistCard(remember(project) { runCatching {
+                deepPlusPublishingChecklist(project)
+            }.getOrDefault(emptyList()) })
+            Spacer(Modifier.height(12.dp))
+            Deep3SummaryCard(tr("دورة المشروع والجودة", "Lifecycle & QC"),
+                remember(project) { runCatching { listOf(
+                    deep3LifecycleSummary(project),
+                    deep3ExportEstimate(project),
+                    deep3QcSummary(project)) }
+                    .getOrDefault(emptyList()) })
+            Spacer(Modifier.height(12.dp))
+        }
+        // 5.5 DeepExport: mode comparison + recommendation (apply mode),
+        // deep preflight with real free space/encoder, cache explanation.
+        val deepTier = remember(project.id) {
+            runCatching { readDeviceProfile(context).tier }
+                .getOrDefault(DeviceTier.MEDIUM) }
+        val deepAdvice = remember(project, deepTier) {
+            runCatching { deepenExportRecommendedMode(project, deepTier) }
+                .getOrNull() }
+        if (deepAdvice != null) {
+            DeepExportModeCard(
+                options = remember(project) { runCatching {
+                    deepenExportCompareModes(project) }
+                    .getOrDefault(emptyList()) },
+                recommendedMode = deepAdvice.mode,
+                currentMode = project.renderMode,
+                adviceReason = deepAdvice.reason) { mode ->
+                onChange(applyRenderMode(project, mode))
+                exportMessage = "وضع الإنتاج: ${renderModeLabel(mode)}"
+            }
+            Spacer(Modifier.height(12.dp))
+        }
+        val deepOutSize = outputSizeFor(project.platform, project.resolution)
+        val deepHasEncoder by produceState<Boolean?>(
+            null, deepOutSize.first, deepOutSize.second) {
+            value = kotlinx.coroutines.withContext(
+                kotlinx.coroutines.Dispatchers.IO) {
+                runCatching {
+                    preferredH264Encoder(
+                        deepOutSize.first, deepOutSize.second) != null
+                }.getOrNull() } }
+        val deepFreeBytes = remember(project.id) {
+            runCatching { availableStorageBytes(context) }
+                .getOrDefault(-1L) }
+        val deepPreflight = remember(project, deepFreeBytes, deepHasEncoder) {
+            runCatching { deepenExportPreflightDeep(
+                project,
+                freeBytes = deepFreeBytes.takeIf { it >= 0 },
+                hasEncoder = deepHasEncoder) }.getOrNull() }
+        if (deepPreflight != null) {
+            DeepExportPreflightCard(deepPreflight)
+            Spacer(Modifier.height(12.dp))
+        }
+        // 5.6 DeepCore: per-scene export effects plan.
+        remember(project) { runCatching {
+            deepenCoreEffectPlan(project) }.getOrNull() }
+            ?.let { DeepCoreEffectsCard(it) { index -> openSceneAt(index) }
+                Spacer(Modifier.height(12.dp)) }
+        val deepCachePlan by produceState<DeepExportCachePlan?>(
+            null, project) {
+            value = kotlinx.coroutines.withContext(
+                kotlinx.coroutines.Dispatchers.IO) {
+                runCatching {
+                    val sizes = (project.scenes.flatMap {
+                        listOf(it.imageUri, it.videoUri) } +
+                        listOf(project.narrationAudioUri,
+                            project.musicAudioUri))
+                        .map { if (it.isBlank()) 0L
+                            else uriSizeBytes(context, it) }
+                    val store = RenderCacheStore(context)
+                    val cachedPath = store.lastPath(project.id)
+                    deepenExportCachePlan(
+                        project = project,
+                        mediaSizes = sizes,
+                        cachedHash = store.lastHash(project.id),
+                        cachedPathBlank = cachedPath.isNullOrBlank(),
+                        cachedFileExists = cachedPath != null &&
+                            File(cachedPath).exists())
+                }.getOrNull() } }
+        deepCachePlan?.let { cachePlan ->
+            DeepExportCacheCard(cachePlan) {
+                val cachedPath = runCatching {
+                    RenderCacheStore(context).lastPath(project.id)
+                }.getOrNull()
+                if (cachedPath != null && File(cachedPath).exists()) {
+                    lastExportPath = cachedPath
+                    completedExportPath = cachedPath
+                    val (cw, ch) = outputSizeFor(
+                        project.platform, project.resolution)
+                    val expectedSec = project.scenes.filter {
+                        it.imageUri.isNotBlank() || it.videoUri.isNotBlank()
+                    }.sumOf { it.duration }
+                    Thread {
+                        val probed = runCatching {
+                            probeExportedFile(cachedPath, expectedSec, cw, ch)
+                        }.getOrDefault(emptyList())
+                        exportPollHandler.post { probeLines = probed }
+                    }.start()
+                    exportMessage =
+                        "أُعيد استخدام النسخة الجاهزة دون ترميز؛ " +
+                            "عاينها من قسم المعاينة"
+                    onNavigate(EditorSection.PREVIEW)
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+        }
+        // ---- Export card (stage 9 settings + stage 10 QC) ----
+        GlassCard(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp),
+            highlighted = true) {
+            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("إنتاج الفيديو محلياً", style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold)
+                val (outW, outH) = outputSizeFor(project.platform, project.resolution)
+                val preflight = remember(project.platform, project.resolution,
+                    project.fps, project.bitrateMbps,
+                    project.scenes.sumOf { it.duration }) {
+                    runCatching { preflightExport(context, project) }
+                        .getOrElse { ExportPreflight(0L, -1L, null,
+                            project, listOf(
+                                "تعذر فحص جهاز التصدير")) } }
+                // 2.1 export summary card (existing computed values only).
+                Card(Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme
+                            .surfaceVariant)) {
+                    Column(Modifier.padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Icon(Icons.Default.Storage,
+                                contentDescription = "ملخص التصدير",
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(20.dp))
+                            Text("ملخص الإخراج",
+                                fontWeight = FontWeight.Bold,
+                                style = MaterialTheme.typography.titleMedium)
+                        }
+                        SummaryRow("الأبعاد", "$outW×$outH")
+                        SummaryRow("الإطارات", "${project.fps} إطار/ثانية")
+                        SummaryRow("معدل البت",
+                            if (project.bitrateMbps == 0) "تلقائي"
+                            else "${project.bitrateMbps} Mbps")
+                        SummaryRow("مدة المشاهد الجاهزة",
+                            formatDuration(project.scenes.filter {
+                                it.imageUri.isNotBlank() ||
+                                    it.videoUri.isNotBlank()
+                            }.sumOf { it.duration }))
+                        SummaryRow("الحجم التقديري",
+                            formatBytes(preflight.estimatedBytes))
+                        SummaryRow("المساحة الحرة",
+                            formatBytes(preflight.availableBytes))
+                        SummaryRow("مرمّز H.264",
+                            preflight.encoderName ?: "غير مؤكد الدعم")
+                    }
+                }
+                preflight.notes.forEach { note ->
+                    Text("⚠ $note", style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.error)
+                }
+                Text("إخراج MP4 بأبعاد $outW×$outH و${project.fps} إطار/ثانية، " +
+                    "مع حركة المشاهد وانتقالاتها والصوت والترجمة حسب إعداداتك.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                VideoEngine24Card(project, onChange,
+                    onMessage = { exportMessage = it },
+                    onReuseCached = { path ->
+                        lastExportPath = path
+                        completedExportPath = path
+                        probeLines = probeExportedFile(path,
+                            project.scenes.filter {
+                                it.imageUri.isNotBlank() ||
+                                    it.videoUri.isNotBlank()
+                            }.sumOf { it.duration },
+                            outW, outH)
+                        exportMessage =
+                            "أُعيد استخدام النسخة الجاهزة دون ترميز؛ " +
+                                "عاينها من قسم المعاينة"
+                        onNavigate(EditorSection.PREVIEW)
+                    },
+                    onSavePromptPack = {
+                        promptFileSaver.safeLaunch(
+                            "prompt-pack-${project.title}.txt") })
+                Text("إعدادات منصة جاهزة",
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = FontWeight.SemiBold)
+                Row(Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf("youtube" to "يوتيوب 16:9 ‏1080p30",
+                        "shorts" to "شورتس 9:16 ‏1080p30",
+                        "tiktok" to "تيك توك 9:16 ‏1080p30",
+                        "facebook" to "فيسبوك 16:9 ‏720p30")
+                        .forEach { (preset, label) ->
+                        OutlinedButton(onClick = {
+                            onChange(applyPlatformPreset(project, preset))
+                            exportMessage = "طُبّق إعداد المنصة: $label"
+                        }, modifier = Modifier.heightIn(min = 48.dp)) {
+                            Text(label)
+                        }
+                    }
+                }
+                ChoiceRow("الدقة",
+                    listOf("1080" to "1080p", "720" to "720p أخف"),
+                    project.resolution) { onChange(project.copy(resolution = it)) }
+                ChoiceRow("الإطارات",
+                    listOf("24" to "24", "30" to "30"),
+                    project.fps.toString()) {
+                        onChange(project.copy(fps = it.toIntOrNull() ?: 30)) }
+                ChoiceRow("الجودة (معدل البت)",
+                    listOf("0" to "تلقائي", "4" to "4 Mbps", "8" to "8 Mbps",
+                        "16" to "16 Mbps"),
+                    project.bitrateMbps.toString()) {
+                        onChange(project.copy(bitrateMbps = it.toIntOrNull() ?: 0)) }
+                ChoiceRow("ملاءمة الإطار",
+                    listOf("crop" to "ملء وقصّ", "fit" to "احتواء كامل",
+                        "stretch" to "تمديد"),
+                    project.frameLayout) { onChange(project.copy(frameLayout = it)) }
+                ChoiceRow("قالب اسم ملف التصدير",
+                    listOf("project_date" to "المشروع_التاريخ",
+                        "project" to "المشروع فقط",
+                        "date_project" to "التاريخ_المشروع",
+                        "project_platform" to "المشروع_الأبعاد"),
+                    project.filenameTemplate) {
+                        onChange(project.copy(filenameTemplate = it)) }
+                Text("اسم الملف عند الحفظ في المعرض: " +
+                    exportFileName(project, project.filenameTemplate,
+                        SimpleDateFormat("yyyyMMdd", Locale.US)
+                            .format(Date())) + ".mp4",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                // 2.3 quick QC score + export history statistics
+                val qcChecks = remember(project) { qcCheckResults(project) }
+                Row(Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    MetaChip("نتيجة الجودة " +
+                        "${qcScorePercent(qcChecks)}٪ " +
+                        "(${qcChecks.count { it.second }}/" +
+                        "${qcChecks.size})", Icons.Default.FactCheck)
+                    val historyStats = exportHistoryStats(exportHistory)
+                    MetaChip("صادرات مسجلة ${historyStats.count}",
+                        Icons.Default.History)
+                    MetaChip("حجمها الكلي " +
+                        formatBytes(historyStats.totalBytes),
+                        Icons.Default.Storage)
+                    if (historyStats.lastTimestampMs > 0) MetaChip(
+                        "آخر تصدير " + SimpleDateFormat(
+                            "yyyy-MM-dd HH:mm", Locale.US)
+                            .format(Date(historyStats.lastTimestampMs)),
+                        Icons.Default.Speed)
+                }
+                qcChecks.filterNot { it.second }.forEach { (label, _) ->
+                    // 4.3: every missing item leads to its fix location.
+                    TextButton(onClick = {
+                        val target = sectionForQcIssue(label)
+                        val sceneIndex = qcSceneIndex(label)
+                        if (target == EditorSection.SCENES &&
+                            sceneIndex != null) openSceneAt(sceneIndex)
+                        else onNavigate(target)
+                    }, modifier = Modifier.heightIn(min = 48.dp)) {
+                        Icon(Icons.Default.Warning,
+                            contentDescription = "إصلاح: $label",
+                            tint = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("ينقص: $label — اضغط للإصلاح",
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.labelSmall)
+                    }
+                }
+                exportAudioWarnings(project).forEach { warning ->
+                    Row(verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("⚠ $warning", Modifier.weight(1f),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.error)
+                        TextButton(onClick = {
+                            onNavigate(EditorSection.AUDIO) },
+                            modifier = Modifier.heightIn(min = 48.dp)) {
+                            Text("الصوت") }
+                    }
+                }
+                if (!exporting && project.scenes.none {
+                        it.imageUri.isNotBlank() ||
+                            it.videoUri.isNotBlank() })
+                    Text("أزرار الإنتاج معطّلة: أرفق صورة أو فيديو " +
+                        "لمشهد واحد على الأقل أولًا.",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.error)
+                PremiereButton(
+                    label = if (exporting) "جارٍ الإنتاج..."
+                        else "إنتاج وتصدير MP4",
+                    icon = Icons.Default.Movie,
+                    enabled = !exporting && project.scenes.any {
+                        it.imageUri.isNotBlank() || it.videoUri.isNotBlank() },
+                    busy = exporting,
+                    onClick = {
+                        val validation = validateExport(context, project)
+                        when {
+                            validation.blockers.isNotEmpty() ->
+                                exportMessage = validation.blockers.joinToString("\n")
+                            validation.warnings.isNotEmpty() ->
+                                pendingValidation = validation
+                            else -> beginExport()
+                        }
+                    })
+                if (exporting) {
+                    val progress = exportProgress
+                    if (progress != null) {
+                        LinearProgressIndicator(
+                            progress = { progress / 100f },
+                            // 4.2 brand progress (orange ribbon end).
+                            color = StudioGradientEnd,
+                            trackColor = MaterialTheme.colorScheme
+                                .surfaceVariant,
+                            modifier = Modifier.fillMaxWidth().height(10.dp)
+                                .clip(RoundedCornerShape(50)))
+                        val elapsedMs =
+                            System.currentTimeMillis() - exportStartedMs
+                        val speedFactor = renderSpeedFactor(elapsedMs,
+                            progress, project.scenes.filter {
+                                it.imageUri.isNotBlank() ||
+                                    it.videoUri.isNotBlank()
+                            }.sumOf { it.duration })
+                        Row(verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            MetaChip("الترميز $progress٪",
+                                Icons.Default.Speed)
+                            Text(if (etaSmoothSec != null)
+                                    "المتبقي نحو $etaSmoothSec ثانية • " +
+                                        "المنقضي ${elapsedMs / 1000} ثانية" +
+                                        if (speedFactor != null)
+                                            " • السرعة ×${"%.2f".format(speedFactor)}"
+                                        else ""
+                                else "جارٍ حساب الوقت المتبقي…",
+                                Modifier.weight(1f),
+                                style = MaterialTheme.typography.bodySmall,
+                                fontWeight = FontWeight.SemiBold)
+                        }
+                    } else {
+                        LinearProgressIndicator(
+                            modifier = Modifier.fillMaxWidth().height(10.dp)
+                                .clip(RoundedCornerShape(50)),
+                            color = StudioGold,
+                            trackColor = MaterialTheme.colorScheme
+                                .surfaceVariant)
+                        Text("جارٍ تجهيز الترميز…",
+                            style = MaterialTheme.typography.bodySmall)
+                    }
+                    // 5.5 DeepExport progress/ETA card (smoothed ETA from
+                    // the poll loop; cancel = same ExportService cancel).
+                    DeepExportProgressCard(
+                        eta = deepenExportEta(
+                            elapsedMs = System.currentTimeMillis() -
+                                exportStartedMs,
+                            progress = exportProgress,
+                            durationSec = project.scenes.filter {
+                                it.imageUri.isNotBlank() ||
+                                    it.videoUri.isNotBlank()
+                            }.sumOf { it.duration },
+                            previousEtaSec = etaSmoothSec
+                        ).copy(etaSec = etaSmoothSec)
+                    ) {
+                        cancelRequested = true
+                        exportMessage = "جارٍ إلغاء الإنتاج..."
+                        ExportState.cancelRequested = true
+                        runCatching { ExportState.transformer?.cancel() }
+                    }
+                }
+                OutlinedButton(
+                    onClick = {
+                        val validation = validateExport(context, project)
+                        when {
+                            validation.blockers.isNotEmpty() ->
+                                exportMessage =
+                                    validation.blockers.joinToString("\n")
+                            validation.warnings.isNotEmpty() -> {
+                                pendingBoth = true
+                                pendingValidation = validation
+                            }
+                            else -> beginExportBoth()
+                        }
+                    },
+                    enabled = !exporting && project.scenes.any {
+                        it.imageUri.isNotBlank() || it.videoUri.isNotBlank() },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
+                ) {
+                    Icon(Icons.Default.AspectRatio, contentDescription = "تصدير النسختين")
+                    Spacer(Modifier.width(6.dp))
+                    Text("تصدير النسختين: 16:9 و9:16 بالتسلسل")
+                }
+                OutlinedButton(
+                    onClick = {
+                        val quick = quickExportPreset(project)
+                        val validation = validateExport(context, quick)
+                        when {
+                            validation.blockers.isNotEmpty() ->
+                                exportMessage =
+                                    validation.blockers.joinToString("\n")
+                            validation.warnings.isNotEmpty() -> {
+                                pendingQuick = true
+                                pendingValidation = validation
+                            }
+                            else -> beginExport(quick)
+                        }
+                    },
+                    enabled = !exporting && project.scenes.any {
+                        it.imageUri.isNotBlank() || it.videoUri.isNotBlank() },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
+                ) {
+                    Icon(Icons.Default.Speed, contentDescription = "تصدير سريع")
+                    Spacer(Modifier.width(6.dp))
+                    Text("تصدير سريع 720p (أخف على البطارية والحرارة)")
+                }
+                if (exporting) {
+                    Text("يُصدَّر الآن: $exportingTitle — يمكنك مغادرة التطبيق، " +
+                        "ويظهر التقدم في الإشعارات مع زر إلغاء.",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                OutlinedButton(
+                    onClick = { qcReport = buildQcReport(context, project) },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
+                ) {
+                    Icon(Icons.Default.FactCheck,
+                        contentDescription = "تقرير ضبط الجودة")
+                    Spacer(Modifier.width(6.dp))
+                    Text("تقرير ضبط الجودة قبل التصدير")
+                }
+                val donePath = lastExportPath
+                if (donePath != null) StudioCard(highlighted = true) {
+                    Row(verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Icon(Icons.Default.CheckCircle,
+                            contentDescription = "آخر إنتاج جاهز",
+                            tint = MaterialTheme.colorScheme.primary)
+                        Text("آخر فيديو مُنتج جاهز للمعاينة والمشاركة",
+                            Modifier.weight(1f),
+                            fontWeight = FontWeight.Bold,
+                            style = MaterialTheme.typography.bodySmall)
+                    }
+                    Row(Modifier.horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(onClick = {
+                            onNavigate(EditorSection.PREVIEW) },
+                            modifier = Modifier.heightIn(min = 52.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = StudioGoldBright,
+                                contentColor = StudioCharcoal)) {
+                            Icon(Icons.Default.Visibility,
+                                contentDescription = "معاينة آخر فيديو")
+                            Spacer(Modifier.width(6.dp))
+                            Text("معاينة آخر فيديو")
+                        }
+                        CrossLinkButton(Icons.Default.Share, "مشاركة",
+                            onClick = {
+                                if (!shareVideoFile(context,
+                                        File(donePath), project.title))
+                                    exportMessage = "تعذّرت المشاركة"
+                            })
+                        CrossLinkButton(Icons.Default.History, "سجل التصدير",
+                            onClick = {
+                                onNavigate(EditorSection.PREVIEW) })
+                    }
+                }
+                if (exportMessage.isNotBlank()) Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    if (exportMessage.contains("بنجاح") ||
+                        exportMessage.contains("تم حفظ"))
+                        Icon(Icons.Default.CheckCircle,
+                            contentDescription = "نجاح",
+                            tint = MaterialTheme.colorScheme.primary)
+                    Text(exportMessage, Modifier.weight(1f),
+                        style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        }
+        pendingValidation?.let { validation ->
+            AlertDialog(
+                onDismissRequest = { pendingValidation = null },
+                icon = { Icon(Icons.Default.FactCheck,
+                    contentDescription = "فحص ما قبل التصدير") },
+                title = { StudioDialogTitle(Icons.Default.FactCheck, "فحص ما قبل التصدير") },
+                text = {
+                    Column(Modifier.verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        validation.warnings.forEach { warning ->
+                            Row(verticalAlignment =
+                                    Alignment.CenterVertically,
+                                horizontalArrangement =
+                                    Arrangement.spacedBy(6.dp)) {
+                                Text("• $warning", Modifier.weight(1f),
+                                    style = MaterialTheme
+                                        .typography.bodySmall)
+                                TextButton(onClick = {
+                                    val target =
+                                        sectionForQcIssue(warning)
+                                    val sceneIndex =
+                                        qcSceneIndex(warning)
+                                    pendingValidation = null
+                                    pendingBoth = false
+                                    pendingQuick = false
+                                    if (target == EditorSection.SCENES &&
+                                        sceneIndex != null)
+                                        openSceneAt(sceneIndex)
+                                    else onNavigate(target)
+                                }, modifier = Modifier
+                                    .heightIn(min = 48.dp)) {
+                                    Text("إصلاح") }
+                            }
+                        }
+                        Text("يمكن المتابعة، وسيُتخطى ما لا يمكن قراءته.")
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        pendingValidation = null
+                        when {
+                            pendingBoth -> { pendingBoth = false; beginExportBoth() }
+                            pendingQuick -> {
+                                pendingQuick = false
+                                beginExport(quickExportPreset(project))
+                            }
+                            else -> beginExport()
+                        }
+                    }, modifier = Modifier.heightIn(min = 48.dp)) {
+                        Text("متابعة التصدير") }
+                },
+                dismissButton = {
+                    TextButton(onClick = {
+                        val first = validation.warnings.firstOrNull() ?: ""
+                        val target = sectionForQcIssue(first)
+                        val sceneIndex = qcSceneIndex(first)
+                        pendingValidation = null
+                        pendingBoth = false; pendingQuick = false
+                        if (target == EditorSection.SCENES &&
+                            sceneIndex != null) openSceneAt(sceneIndex)
+                        else onNavigate(target)
+                    }, modifier = Modifier.heightIn(min = 48.dp)) {
+                        Text("إصلاح الآن") }
+                }
+            )
+        }
+        qcReport?.let { report ->
+            AlertDialog(
+                onDismissRequest = { qcReport = null },
+                icon = { Icon(Icons.Default.FactCheck,
+                    contentDescription = "تقرير ضبط الجودة") },
+                title = { StudioDialogTitle(Icons.Default.FactCheck, "تقرير ضبط الجودة") },
+                text = {
+                    Column(Modifier.verticalScroll(rememberScrollState())) {
+                        Text(report, style = MaterialTheme.typography.bodySmall)
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = { qcReport = null },
+                        modifier = Modifier.heightIn(min = 48.dp)) {
+                        Text("حسنًا") }
+                },
+                dismissButton = {
+                    TextButton(onClick = {
+                        val firstIssue = report.lineSequence()
+                            .firstOrNull { it.startsWith("• ") }
+                            ?.removePrefix("• ") ?: ""
+                        qcReport = null
+                        val target = sectionForQcIssue(firstIssue)
+                        val sceneIndex = qcSceneIndex(firstIssue)
+                        if (target == EditorSection.SCENES &&
+                            sceneIndex != null) openSceneAt(sceneIndex)
+                        else onNavigate(target)
+                    }, modifier = Modifier.heightIn(min = 48.dp)) {
+                        Text("إصلاح أول مشكلة") }
+                }
+            )
+        }
+
+      }
+      if (section == EditorSection.PREVIEW) {
+        SectionHeader(Icons.Default.Visibility, tr("المعاينة", "Preview"),
+            "اللوحة القصصية قبل الإنتاج وآخر فيديو مُنتج")
+        StoryboardPreview(project,
+            onEditScene = { index -> openSceneAt(index) },
+            onNavigate = onNavigate)
+        Spacer(Modifier.height(14.dp))
+        val currentExportPath = lastExportPath
+        if (currentExportPath == null || !File(currentExportPath).exists()) {
+            EmptyState(Icons.Default.SmartDisplay, "لا فيديو للمعاينة بعد",
+                "صدّر المشروع أولًا وستظهر المعاينة هنا مباشرة.",
+                actionLabel = "إلى التصدير",
+                onAction = { onNavigate(EditorSection.EXPORT) })
+        }
+        // ---- Preview of last export (stage 10) ----
+        val previewPath = lastExportPath
+        if (previewPath != null && File(previewPath).exists()) {
+            Spacer(Modifier.height(12.dp))
+            Row(Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                MetaChip(project.platform, Icons.Default.AspectRatio)
+                val (pvW, pvH) = outputSizeFor(
+                    project.platform, project.resolution)
+                MetaChip("$pvW×$pvH", Icons.Default.SmartDisplay)
+            }
+            Spacer(Modifier.height(8.dp))
+            // 2.1 adaptive player frame: 9:16 projects get a tall centred
+            // frame, 16:9 the full width; both keep the project ratio.
+            val isVertical = project.platform.contains("9:16")
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            CinemaArchFrame(Modifier.fillMaxWidth(
+                    if (isVertical) 0.62f else 1f)
+                .aspectRatio(if (isVertical) 9f / 16f else 16f / 9f)) {
+            AndroidView(
+                factory = { ctx ->
+                    VideoView(ctx).apply {
+                        tag = previewPath
+                        // 4.1: a corrupt/unsupported preview file shows
+                        // nothing instead of crashing the app.
+                        setOnErrorListener { _, _, _ -> true }
+                        runCatching {
+                            setVideoPath(previewPath)
+                            setMediaController(MediaController(ctx).also {
+                                it.setAnchorView(this)
+                            })
+                            seekTo(1)
+                        }
+                    }
+                },
+                // 1.2: reload only when the exported file actually changes;
+                // stop playback when the view leaves composition.
+                update = { view ->
+                    if (view.tag != previewPath) {
+                        view.tag = previewPath
+                        runCatching {
+                            view.setVideoPath(previewPath)
+                            view.seekTo(1)
+                        }
+                    }
+                },
+                onRelease = { view -> runCatching { view.stopPlayback() } },
+                modifier = Modifier.fillMaxSize()
+            )
+            }
+            }
+            Text("اضغط على الفيديو للتشغيل والإيقاف.",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = {
+                    if (!shareVideoFile(context, File(previewPath), project.title))
+                        exportMessage = "تعذّرت المشاركة"
+                }, modifier = Modifier.heightIn(min = 52.dp)) {
+                    Icon(Icons.Default.Share, contentDescription = "مشاركة الفيديو")
+                    Spacer(Modifier.width(6.dp)); Text("مشاركة")
+                }
+                OutlinedButton(onClick = {
+                    completedExportPath = previewPath
+                    mp4Exporter.safeLaunch(exportFileName(project,
+                        project.filenameTemplate,
+                        SimpleDateFormat("yyyyMMdd", Locale.US)
+                            .format(Date())) + ".mp4")
+                }, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Icon(Icons.Default.Save,
+                        contentDescription = "حفظ نسخة بمكان آخر")
+                    Spacer(Modifier.width(6.dp)); Text("حفظ نسخة...")
+                }
+                OutlinedButton(onClick = {
+                    val (pw, ph) = outputSizeFor(
+                        project.platform, project.resolution)
+                    probeLines = probeExportedFile(previewPath,
+                        project.scenes.filter {
+                            it.imageUri.isNotBlank() ||
+                                it.videoUri.isNotBlank()
+                        }.sumOf { it.duration }, pw, ph)
+                }, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Icon(Icons.Default.FactCheck,
+                        contentDescription = "فحص الملف المُصدَّر")
+                    Spacer(Modifier.width(6.dp)); Text("فحص الملف")
+                }
+            }
+            if (probeLines.isNotEmpty()) {
+                Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp),
+                    border = BorderStroke(1.dp,
+                        MaterialTheme.colorScheme.outline.copy(alpha = 0.35f))) {
+                    Column(Modifier.padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text("قائمة فحص الملف المُصدَّر فعليًا",
+                            fontWeight = FontWeight.Bold)
+                        probeLines.forEach { QcLineRow(it) }
+                    }
+                }
+            }
+        }
+        // ---- 2.3 publishing text + cover image ----
+        Spacer(Modifier.height(14.dp))
+        StudioCard {
+            Row(verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(Icons.Default.Share,
+                    contentDescription = "نص النشر",
+                    tint = MaterialTheme.colorScheme.primary)
+                Text("نص النشر الجاهز",
+                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.titleMedium)
+            }
+            Text("عنوان ووصف وهاشتاقات من عنوان المشروع ووسومه " +
+                "ومشاهده؛ انسخه والصقه عند النشر.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            val publishingText = remember(project.title, project.tags,
+                project.narration, project.scenes, project.platform) {
+                buildPublishingText(project) }
+            Text(publishingText,
+                style = MaterialTheme.typography.bodySmall)
+            Row(Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = {
+                    val clipboard = context.getSystemService(
+                        ClipboardManager::class.java)
+                    clipboard?.setPrimaryClip(ClipData.newPlainText(
+                        "نص نشر ${project.title}", publishingText))
+                    exportMessage = "نُسخ نص النشر كاملًا"
+                }, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Icon(Icons.Default.ContentPaste,
+                        contentDescription = "نسخ نص النشر")
+                    Spacer(Modifier.width(6.dp)); Text("نسخ نص النشر")
+                }
+                OutlinedButton(onClick = {
+                    exportMessage = "جارٍ حفظ صورة الغلاف في المعرض..."
+                    Thread {
+                        val ok = saveCoverImage(context, project)
+                        val msg = if (ok)
+                            "حُفظت صورة الغلاف في " +
+                                "Pictures/ArabicVideoStudio"
+                        else "تعذر حفظ الغلاف: أرفق صورة لمشهد " +
+                            "واحد على الأقل (ويتطلب أندرويد 10+)"
+                        exportPollHandler.post { exportMessage = msg }
+                    }.start()
+                }, enabled = project.scenes.any {
+                        it.imageUri.isNotBlank() },
+                    modifier = Modifier.heightIn(min = 48.dp)) {
+                    Icon(Icons.Default.AddPhotoAlternate,
+                        contentDescription = "حفظ صورة غلاف")
+                    Spacer(Modifier.width(6.dp))
+                    Text("صورة غلاف من أول مشهد")
+                }
+            }
+            Text("الغلاف صورة أول مشهد مرفق، وليس لقطة من إطار " +
+                "الفيديو نفسه.",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        // 2.2 preview next steps: back to editing or export again.
+        Spacer(Modifier.height(10.dp))
+        Row(Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            CrossLinkButton(Icons.Default.Timeline, "تعديل المشاهد",
+                onClick = { onNavigate(EditorSection.SCENES) })
+            CrossLinkButton(Icons.Default.LibraryMusic, "تعديل الصوت",
+                onClick = { onNavigate(EditorSection.AUDIO) })
+            CrossLinkButton(Icons.Default.Subtitles, "تعديل الترجمة",
+                onClick = { onNavigate(EditorSection.SUBTITLES) })
+            CrossLinkButton(Icons.Default.SmartDisplay,
+                "تصدير نسخة أخرى",
+                onClick = { onNavigate(EditorSection.EXPORT) })
+        }
+        // 2.0 export history (persisted, real files)
+        Spacer(Modifier.height(14.dp))
+        Row(verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Icon(Icons.Default.History, contentDescription = "سجل التصدير",
+                tint = MaterialTheme.colorScheme.primary)
+            Text("سجل التصدير",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold)
+        }
+        var showAllHistory by remember(project.id) {
+            mutableStateOf(false) }
+        val visibleHistory = if (showAllHistory) exportHistory
+            else exportHistoryForProject(exportHistory, project.title)
+        Row(Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            FilterChip(selected = !showAllHistory,
+                onClick = { showAllHistory = false },
+                label = { Text("هذا المشروع (" +
+                    "${exportHistoryForProject(exportHistory, project.title).size})") },
+                modifier = Modifier.heightIn(min = 48.dp))
+            FilterChip(selected = showAllHistory,
+                onClick = { showAllHistory = true },
+                label = { Text("كل المشاريع (${exportHistory.size})") },
+                modifier = Modifier.heightIn(min = 48.dp))
+        }
+        if (visibleHistory.isEmpty()) Text(
+            if (showAllHistory)
+                "لا صادرات بعد؛ كل فيديو تنتجه يُسجَّل هنا بحجمه وأبعاده."
+            else "لا صادرات لهذا المشروع بعد؛ صدّره وستظهر هنا، " +
+                "أو اعرض سجل كل المشاريع.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+        visibleHistory.forEach { record ->
+            val exists = File(record.filePath).exists() ||
+                record.mediaUri.isNotBlank()
+            Card(Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                shape = RoundedCornerShape(18.dp),
+                border = BorderStroke(1.dp,
+                    MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))) {
+                Column(Modifier.padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(record.projectTitle, fontWeight = FontWeight.Bold,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Row(Modifier.horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        MetaChip("${record.width}×${record.height}",
+                            Icons.Default.AspectRatio)
+                        MetaChip(formatDuration(record.durationSec),
+                            Icons.Default.Speed)
+                        MetaChip(formatBytes(record.sizeBytes),
+                            Icons.Default.Storage)
+                        MetaChip(if (record.mediaUri.isNotBlank())
+                                "في المعرض" else "نسخة التطبيق فقط",
+                            Icons.Default.CheckCircle)
+                    }
+                    Text(SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US)
+                            .format(Date(record.timestampMs)),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Row(Modifier.horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = {
+                            val ok = if (record.mediaUri.isNotBlank())
+                                shareVideoUri(context, record.mediaUri,
+                                    record.projectTitle)
+                            else shareVideoFile(context,
+                                File(record.filePath), record.projectTitle)
+                            if (!ok) exportMessage = "تعذّرت مشاركة هذا الفيديو"
+                        }, enabled = exists,
+                            modifier = Modifier.heightIn(min = 48.dp)) {
+                            Icon(Icons.Default.Share,
+                                contentDescription = "مشاركة")
+                            Spacer(Modifier.width(4.dp)); Text("مشاركة")
+                        }
+                        if (File(record.filePath).exists())
+                            OutlinedButton(onClick = {
+                                lastExportPath = record.filePath
+                                probeLines = probeExportedFile(
+                                    record.filePath, record.durationSec,
+                                    record.width, record.height)
+                            }, modifier = Modifier.heightIn(min = 48.dp)) {
+                                Icon(Icons.Default.Visibility,
+                                    contentDescription = "معاينة وفحص")
+                                Spacer(Modifier.width(4.dp))
+                                Text("معاينة وفحص")
+                            }
+                        IconButton(onClick = {
+                            runCatching { File(record.filePath).delete() }
+                            exportHistory = historyStore.remove(record)
+                        }, modifier = Modifier.size(48.dp)) {
+                            Icon(Icons.Default.Delete,
+                                contentDescription = "حذف من السجل ونسخة التطبيق")
+                        }
+                    }
+                    if (!exists) Text(
+                        "الملف لم يعد موجودًا على الهاتف.",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.error)
+                }
+            }
+        }
+        if (exportMessage.isNotBlank()) Text(exportMessage,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.primary)
+        Spacer(Modifier.height(14.dp))
+
+      }
+      if (section == EditorSection.AUDIO) {
+        SectionHeader(Icons.Default.LibraryMusic, tr("استوديو الصوت", "Audio studio"),
+            "الراوي والموسيقى والمستويات والتلاشي والشعار")
+        Deep3SummaryCard(tr("الصوت والتوليد", "Voice & TTS"),
+            remember(project) { runCatching {
+                listOf(deep3VoiceSummary(project)) }
+                .getOrDefault(emptyList()) })
+        Spacer(Modifier.height(12.dp))
+        DeepPlusAdviceCard(tr("نصيحة الصوت", "Voice advice"),
+            remember(project) { runCatching {
+                listOf(deepPlusVoiceCoverage(project))
+            }.getOrDefault(emptyList()) }) { onNavigate(it.section) }
+        Spacer(Modifier.height(12.dp))
+        // 5.3 DeepAudio pack (محمد's code): session/takes/DSP/mix/TTS/steps.
+        val deepAudioSession = remember(project) { runCatching {
+            deepenAudioSessionPlan(project) }.getOrNull() }
+        if (deepAudioSession != null) {
+            DeepAudioSessionCard(deepAudioSession) { openSceneAt(it) }
+            Spacer(Modifier.height(12.dp))
+            val deepAudioTakes = remember(project) { runCatching {
+                deepenAudioTakeAudit(project) }.getOrNull() }
+            if (deepAudioTakes != null) {
+                DeepAudioTakesCard(deepAudioTakes) { openSceneAt(it) }
+                Spacer(Modifier.height(8.dp))
+                // Canonical latest-takes: confirm first, undo after.
+                var confirmCanonical by remember(project.id) {
+                    mutableStateOf(false) }
+                var previousSegmentsJson by remember(project.id) {
+                    mutableStateOf<String?>(null) }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Deep3DButton51(
+                        tr("توحيد اللقطات: أحدث لقطة لكل مشهد",
+                            "Keep latest take per scene"),
+                        Icons.Default.DoneAll,
+                        Modifier.weight(1f)) { confirmCanonical = true }
+                    if (previousSegmentsJson != null) {
+                        OutlinedButton(onClick = {
+                            previousSegmentsJson?.let { prev ->
+                                onChange(project.copy(
+                                    voiceSegmentsJson = prev))
+                                exportMessage = "استُعيدت اللقطات السابقة"
+                            }
+                            previousSegmentsJson = null
+                        }, modifier = Modifier.heightIn(min = 52.dp)) {
+                            Icon(Icons.Default.Restore,
+                                contentDescription = "تراجع عن توحيد اللقطات")
+                            Spacer(Modifier.width(6.dp))
+                            Text(tr("تراجع", "Undo"))
+                        }
+                    }
+                }
+                if (confirmCanonical) AlertDialog(
+                    onDismissRequest = { confirmCanonical = false },
+                    title = { Text(tr("توحيد اللقطات؟",
+                        "Keep latest takes?")) },
+                    text = { Text(
+                        "سيُبقى أحدث مقطع صوتي لكل مشهد (وأحدث مقطع عام)، " +
+                        "وتُحذف اللقطات الأقدم واليتيمة وذات الرابط الفارغ " +
+                        "من قائمة المقاطع. يمكنك التراجع مباشرة بعدها.") },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            previousSegmentsJson = project.voiceSegmentsJson
+                            onChange(deepenAudioWithLatestTakes(project))
+                            exportMessage =
+                                "وُحّدت اللقطات: أحدث لقطة لكل مشهد"
+                            confirmCanonical = false
+                        }, modifier = Modifier.heightIn(min = 48.dp)) {
+                            Text(tr("توحيد", "Keep latest")) }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { confirmCanonical = false },
+                            modifier = Modifier.heightIn(min = 48.dp)) {
+                            Text(tr("إلغاء", "Cancel")) }
+                    })
+                Spacer(Modifier.height(12.dp))
+            }
+            remember(project) { runCatching {
+                deepenAudioDspAudit(project) }.getOrNull() }
+                ?.let { DeepAudioDspCard(it)
+                    Spacer(Modifier.height(12.dp)) }
+            remember(project) { runCatching {
+                deepenAudioMixPlan(project) }.getOrNull() }
+                ?.let { DeepAudioMixCard(it)
+                    Spacer(Modifier.height(12.dp)) }
+            remember(project) { runCatching {
+                deepenAudioTtsPlan(project) }.getOrNull() }
+                ?.let { DeepAudioTtsCard(it)
+                    Spacer(Modifier.height(12.dp)) }
+            DeepAudioStepsCard(
+                remember(project) { runCatching {
+                    deepenAudioSessionSteps(project) }
+                    .getOrDefault(emptyList()) }) { openSceneAt(it) }
+            Spacer(Modifier.height(12.dp))
+        }
+        // ---- Audio studio (stage 7) ----
+        // 2.1 track summary cards with decorative duration bars.
+        val narrationTrackMs by produceState<Long?>(
+            null, project.narrationAudioUri) {
+            value = kotlinx.coroutines.withContext(
+                kotlinx.coroutines.Dispatchers.IO) {
+                runCatching { mediaDurationMs(
+                    context, project.narrationAudioUri) }.getOrNull() } }
+        val musicTrackMs by produceState<Long?>(
+            null, project.musicAudioUri) {
+            value = kotlinx.coroutines.withContext(
+                kotlinx.coroutines.Dispatchers.IO) {
+                runCatching { mediaDurationMs(
+                    context, project.musicAudioUri) }.getOrNull() } }
+        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp),
+            border = BorderStroke(1.dp,
+                MaterialTheme.colorScheme.outline.copy(alpha = 0.35f))) {
+            Column(Modifier.padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Icon(Icons.Default.RecordVoiceOver,
+                        contentDescription = "مسار الراوي",
+                        tint = MaterialTheme.colorScheme.primary)
+                    Text("الراوي", fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.titleMedium)
+                    Spacer(Modifier.weight(1f))
+                    MetaChip(if (project.narrationAudioUri.isBlank())
+                            "غير مرفق" else "مرفق",
+                        Icons.Default.CheckCircle)
+                }
+                DurationBars(narrationTrackMs?.let { (it / 1000).toInt() })
+                Row(Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    MetaChip("المستوى " +
+                        "${(project.narrationVolume * 100).toInt()}٪",
+                        Icons.Default.LibraryMusic)
+                    MetaChip("يبدأ بعد ${project.narrationOffsetSec}ث",
+                        Icons.Default.Speed)
+                    MetaChip("تلاشي " +
+                        "${"%.1f".format(project.narrationFadeInSec)}" +
+                        "/${"%.1f".format(project.narrationFadeOutSec)}ث",
+                        Icons.Default.Timeline)
+                }
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp),
+            border = BorderStroke(1.dp,
+                MaterialTheme.colorScheme.outline.copy(alpha = 0.35f))) {
+            Column(Modifier.padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Icon(Icons.Default.MusicNote,
+                        contentDescription = "مسار الموسيقى",
+                        tint = MaterialTheme.colorScheme.primary)
+                    Text("الموسيقى", fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.titleMedium)
+                    Spacer(Modifier.weight(1f))
+                    MetaChip(if (project.musicAudioUri.isBlank())
+                            "غير مرفقة" else "مرفقة",
+                        Icons.Default.CheckCircle)
+                }
+                DurationBars(musicTrackMs?.let { (it / 1000).toInt() })
+                Row(Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    MetaChip("المستوى " +
+                        "${(project.musicVolume * 100).toInt()}٪",
+                        Icons.Default.LibraryMusic)
+                    MetaChip("تبدأ بعد ${project.musicOffsetSec}ث",
+                        Icons.Default.Speed)
+                    MetaChip("تلاشي " +
+                        "${"%.1f".format(project.musicFadeInSec)}" +
+                        "/${"%.1f".format(project.musicFadeOutSec)}ث",
+                        Icons.Default.Timeline)
+                    if (project.ducking) MetaChip("خفض عند الراوي",
+                        Icons.Default.DoneAll)
+                }
+            }
+        }
+        // 2.2: narration/scenes duration mismatch -> scenes fix link.
+        val audioScenesSec = project.scenes.sumOf { it.duration }
+        val narrationMismatch = audioMismatchSeconds(
+            narrationTrackMs?.let { (it / 1000).toInt() }, audioScenesSec)
+        if (narrationMismatch != null) {
+            Spacer(Modifier.height(10.dp))
+            StudioCard(highlighted = true) {
+                Row(verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Icon(Icons.Default.Warning,
+                        contentDescription = "اختلاف مدة الراوي عن المشاهد",
+                        tint = MaterialTheme.colorScheme.error)
+                    Text("مدة الراوي تختلف عن مدة المشاهد " +
+                        "بنحو $narrationMismatch ثانية",
+                        Modifier.weight(1f), fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.bodySmall)
+                }
+                Text("عند التصدير يُقصّ الأطول على مدة الفيديو. " +
+                    "راجع مدد المشاهد أو أعد تسجيل التعليق.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                CrossLinkButton(Icons.Default.Timeline,
+                    "مراجعة المشاهد ومددها",
+                    onClick = { onNavigate(EditorSection.SCENES) })
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+        Row(Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            CrossLinkButton(Icons.Default.Timeline, "إلى المشاهد",
+                onClick = { onNavigate(EditorSection.SCENES) })
+            CrossLinkButton(Icons.Default.Subtitles, "إلى الترجمة",
+                onClick = { onNavigate(EditorSection.SUBTITLES) })
+            CrossLinkButton(Icons.Default.SmartDisplay, "إلى التصدير",
+                onClick = { onNavigate(EditorSection.EXPORT) })
+        }
+        VoiceStudio33Card(project, onChange,
+            onMessage = { exportMessage = it })
+        Spacer(Modifier.height(10.dp))
+        AudioMax24Card(project, onChange,
+            onMessage = { exportMessage = it })
+        Spacer(Modifier.height(10.dp))
+        SubHeader(Icons.Default.Tune, "اختيار الملفات والمعاينة")
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = { narrationPicker.safeLaunch(arrayOf("audio/*")) },
+                modifier = Modifier.weight(1f).heightIn(min = 52.dp)) {
+                Icon(Icons.Default.RecordVoiceOver, contentDescription = "التعليق الصوتي")
+                Spacer(Modifier.width(6.dp))
+                Text(if (project.narrationAudioUri.isBlank())
+                    "اختيار التعليق الصوتي" else "تغيير التعليق الصوتي")
+            }
+            OutlinedButton(onClick = { musicPicker.safeLaunch(arrayOf("audio/*")) },
+                modifier = Modifier.weight(1f).heightIn(min = 52.dp)) {
+                Icon(Icons.Default.MusicNote, contentDescription = "الموسيقى")
+                Spacer(Modifier.width(6.dp))
+                Text(if (project.musicAudioUri.isBlank())
+                    "اختيار الموسيقى" else "تغيير الموسيقى")
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(
+                onClick = { toggleAudioPreview(project.narrationAudioUri, "narration") },
+                enabled = project.narrationAudioUri.isNotBlank(),
+                modifier = Modifier.weight(1f).heightIn(min = 52.dp)
+            ) {
+                Icon(if (previewLabel == "narration") Icons.Default.Pause
+                    else Icons.Default.PlayArrow, contentDescription = "معاينة الراوي")
+                Spacer(Modifier.width(6.dp))
+                Text(if (previewLabel == "narration") "إيقاف الراوي" else "تشغيل الراوي",
+                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            OutlinedButton(
+                onClick = { toggleAudioPreview(project.musicAudioUri, "music") },
+                enabled = project.musicAudioUri.isNotBlank(),
+                modifier = Modifier.weight(1f).heightIn(min = 52.dp)
+            ) {
+                Icon(if (previewLabel == "music") Icons.Default.Pause
+                    else Icons.Default.PlayArrow, contentDescription = "معاينة الموسيقى")
+                Spacer(Modifier.width(6.dp))
+                Text(if (previewLabel == "music") "إيقاف الموسيقى" else "تشغيل الموسيقى",
+                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+        SubHeader(Icons.Default.LibraryMusic, "المستوى والإزاحة والخفض")
+        Text("مستوى صوت الراوي: ${(project.narrationVolume * 100).toInt()}٪",
+            style = MaterialTheme.typography.bodySmall)
+        GoldSlider(value = project.narrationVolume,
+            onValueChange = { onChange(project.copy(narrationVolume = it)) },
+            valueRange = 0f..1.5f, modifier = Modifier.fillMaxWidth())
+        Text("مستوى صوت الموسيقى: ${(project.musicVolume * 100).toInt()}٪",
+            style = MaterialTheme.typography.bodySmall)
+        GoldSlider(value = project.musicVolume,
+            onValueChange = { onChange(project.copy(musicVolume = it)) },
+            valueRange = 0f..1.5f, modifier = Modifier.fillMaxWidth())
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(
+                project.narrationOffsetSec.toString(),
+                { onChange(project.copy(narrationOffsetSec =
+                    it.toIntOrNull()?.coerceIn(0, 600) ?: project.narrationOffsetSec)) },
+                label = { Text("بدء الراوي بعد (ث)") },
+                modifier = Modifier.weight(1f), singleLine = true)
+            OutlinedTextField(
+                project.musicOffsetSec.toString(),
+                { onChange(project.copy(musicOffsetSec =
+                    it.toIntOrNull()?.coerceIn(0, 600) ?: project.musicOffsetSec)) },
+                label = { Text("بدء الموسيقى بعد (ث)") },
+                modifier = Modifier.weight(1f), singleLine = true)
+        }
+        Row(verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                .clickable {
+                    onChange(project.copy(ducking = !project.ducking)) }) {
+            Checkbox(checked = project.ducking,
+                onCheckedChange = { onChange(project.copy(ducking = it)) })
+            Text("خفض الموسيقى أثناء وجود الراوي (تقريب Ducking)",
+                Modifier.weight(1f),
+                style = MaterialTheme.typography.bodySmall)
+        }
+        SubHeader(Icons.Default.Timeline, "التلاشي")
+        Text("تلاشي دخول الراوي: ${"%.1f".format(project.narrationFadeInSec)}ث • " +
+            "خروجه: ${"%.1f".format(project.narrationFadeOutSec)}ث",
+            style = MaterialTheme.typography.bodySmall)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            GoldSlider(value = project.narrationFadeInSec,
+                onValueChange = { onChange(project.copy(narrationFadeInSec = it)) },
+                valueRange = 0f..5f, modifier = Modifier.weight(1f))
+            GoldSlider(value = project.narrationFadeOutSec,
+                onValueChange = { onChange(project.copy(narrationFadeOutSec = it)) },
+                valueRange = 0f..5f, modifier = Modifier.weight(1f))
+        }
+        Text("تلاشي دخول الموسيقى: ${"%.1f".format(project.musicFadeInSec)}ث • " +
+            "خروجها: ${"%.1f".format(project.musicFadeOutSec)}ث",
+            style = MaterialTheme.typography.bodySmall)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            GoldSlider(value = project.musicFadeInSec,
+                onValueChange = { onChange(project.copy(musicFadeInSec = it)) },
+                valueRange = 0f..5f, modifier = Modifier.weight(1f))
+            GoldSlider(value = project.musicFadeOutSec,
+                onValueChange = { onChange(project.copy(musicFadeOutSec = it)) },
+                valueRange = 0f..5f, modifier = Modifier.weight(1f))
+        }
+        Spacer(Modifier.height(14.dp))
+
+        // ---- 2.3 narration segments, music trim/levels, audio check ----
+        SubHeader(Icons.Default.RecordVoiceOver, "مقاطع التعليق حسب المشاهد")
+        val segments = remember(project.scenes) {
+            narrationSegments(project) }
+        if (segments.isEmpty()) Text(
+            "لا مشاهد بعد؛ أضف مشاهد لتظهر خطة مقاطع التعليق.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+        segments.forEach { segment ->
+            Row(verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth()
+                    .heightIn(min = 48.dp)) {
+                MetaChip("${segment.index + 1}", Icons.Default.Timeline)
+                Column(Modifier.weight(1f)) {
+                    Text(segment.title.ifBlank {
+                            "المشهد ${segment.index + 1}" },
+                        fontWeight = FontWeight.SemiBold,
+                        style = MaterialTheme.typography.bodySmall,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text("${formatDuration(segment.startSec)} ← " +
+                        "${formatDuration(segment.endSec)} • " +
+                        "${segment.words} كلمة",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme
+                            .onSurfaceVariant)
+                }
+                TextButton(onClick = { openSceneAt(segment.index) },
+                    modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text("المشهد")
+                }
+            }
+        }
+        SubHeader(Icons.Default.ContentCut, "قصّ الموسيقى ومستوى المقدمة والخاتمة")
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(
+                project.musicTrimStartSec.toString(),
+                { onChange(project.copy(musicTrimStartSec =
+                    it.toIntOrNull()?.coerceIn(0, 3600)
+                        ?: project.musicTrimStartSec)) },
+                label = { Text("قصّ الموسيقى من (ث)") },
+                modifier = Modifier.weight(1f), singleLine = true)
+            OutlinedTextField(
+                project.musicTrimEndSec.toString(),
+                { onChange(project.copy(musicTrimEndSec =
+                    it.toIntOrNull()?.coerceIn(0, 3600)
+                        ?: project.musicTrimEndSec)) },
+                label = { Text("إلى (ث، 0=للنهاية)") },
+                modifier = Modifier.weight(1f), singleLine = true)
+        }
+        Text("يُطبق القصّ فعليًا عند التصدير على ملف الموسيقى، " +
+            "وتتكرر الموسيقى المقصوصة إن قصرت عن الفيديو.",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("مستوى موسيقى المقدمة: ${project.musicIntroLevelPercent}٪ • " +
+            "الخاتمة: ${project.musicOutroLevelPercent}٪",
+            style = MaterialTheme.typography.bodySmall)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            GoldSlider(value = project.musicIntroLevelPercent / 100f,
+                onValueChange = { onChange(project.copy(
+                    musicIntroLevelPercent = (it * 100).toInt()
+                        .coerceIn(0, 100))) },
+                valueRange = 0f..1f, modifier = Modifier.weight(1f))
+            GoldSlider(value = project.musicOutroLevelPercent / 100f,
+                onValueChange = { onChange(project.copy(
+                    musicOutroLevelPercent = (it * 100).toInt()
+                        .coerceIn(0, 100))) },
+                valueRange = 0f..1f, modifier = Modifier.weight(1f))
+        }
+        Text("يمتزج المستوى تدريجيًا إلى ١٠٠٪ عبر مدة تلاشي " +
+            "الدخول/الخروج (أو ٣ ثوانٍ إن لم يوجد تلاشٍ).",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+        SubHeader(Icons.Default.FactCheck, "فحص الصوت")
+        StudioCard {
+            audioCheckLines(
+                narrationTrackMs?.let { (it / 1000).toInt() },
+                musicTrackMs?.let { (it / 1000).toInt() },
+                audioScenesSec, project.narrationVolume,
+                project.musicVolume, project.musicTrimStartSec,
+                project.musicTrimEndSec).forEach { line ->
+                Text(line, style = MaterialTheme.typography.bodySmall,
+                    color = if (line.startsWith("⚠"))
+                        MaterialTheme.colorScheme.error
+                        else MaterialTheme.colorScheme.onSurface)
+            }
+        }
+        Spacer(Modifier.height(14.dp))
+
+        // ---- Watermark (1.1) ----
+        SubHeader(Icons.Default.BrandingWatermark, "الشعار / العلامة المائية")
+        Row(Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = { watermarkPicker.safeLaunch(arrayOf("image/*")) },
+                modifier = Modifier.heightIn(min = 48.dp)) {
+                Icon(Icons.Default.BrandingWatermark, contentDescription = "الشعار")
+                Spacer(Modifier.width(6.dp))
+                Text(if (project.watermarkUri.isBlank()) "اختيار صورة الشعار"
+                    else "تغيير الشعار")
+            }
+            if (project.watermarkUri.isNotBlank()) {
+                OutlinedButton(onClick = { onChange(project.copy(watermarkUri = "")) },
+                    modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text("إزالة")
+                }
+            }
+        }
+        if (project.watermarkUri.isNotBlank()) {
+            ChoiceRow("موضع الشعار",
+                listOf("top_start" to "أعلى البداية", "top_end" to "أعلى النهاية",
+                    "bottom_start" to "أسفل البداية", "bottom_end" to "أسفل النهاية",
+                    "center" to "الوسط"),
+                project.watermarkPosition) {
+                    onChange(project.copy(watermarkPosition = it)) }
+            Text("شفافية الشعار: ${(project.watermarkOpacity * 100).toInt()}٪",
+                style = MaterialTheme.typography.bodySmall)
+            GoldSlider(value = project.watermarkOpacity,
+                onValueChange = { onChange(project.copy(watermarkOpacity = it)) },
+                valueRange = 0.1f..1f, modifier = Modifier.fillMaxWidth())
+            Text("حجم الشعار: ${(project.watermarkScale * 100).toInt()}٪ من العرض",
+                style = MaterialTheme.typography.bodySmall)
+            GoldSlider(value = project.watermarkScale,
+                onValueChange = { onChange(project.copy(watermarkScale = it)) },
+                valueRange = 0.05f..0.6f, modifier = Modifier.fillMaxWidth())
+        }
+        Spacer(Modifier.height(14.dp))
+
+      }
+      if (section == EditorSection.SUBTITLES) {
+        SectionHeader(Icons.Default.Subtitles, tr("استوديو الترجمة", "Subtitle studio"),
+            "أسطر SRT والحرق داخل الفيديو والمعاينة")
+        DeepPlusAdviceCard(tr("نصيحة الترجمة", "Subtitle advice"),
+            remember(project) { runCatching {
+                listOf(deepPlusSubtitleAdvice(project))
+            }.getOrDefault(emptyList()) }) { onNavigate(it.section) }
+        Spacer(Modifier.height(12.dp))
+        // ---- Subtitles (stage 8) ----
+        SubtitleSection(project, onChange,
+            onPreview = { onNavigate(EditorSection.PREVIEW) },
+            onOpenScene = { index -> openSceneAt(index) },
+            onOpenScenes = { onNavigate(EditorSection.SCENES) },
+            onNotice = { exportMessage = it },
+            onImport = { srtImporter.safeLaunch(arrayOf("text/*", "application/x-subrip", "*/*")) },
+            onExport = { srtExporter.safeLaunch("${project.title.replace(" ", "_")}.srt") },
+            onSaveText = { fileName, content ->
+                pendingSubtitleText = content
+                subtitleTextSaver.safeLaunch(fileName)
+            })
+        Spacer(Modifier.height(14.dp))
+
+        if (exportMessage.isNotBlank())
+            Text(exportMessage, style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error)
+      }
+      if (section == EditorSection.SCENES) {
+        GenerationBoard(project, onChange,
+            onOpenScene = { index -> openSceneAt(index) },
+            onMessage = { exportMessage = it })
+        GenerationDashboard(project, onChange,
+            onOpenScene = { index -> openSceneAt(index) },
+            onMessage = { exportMessage = it })
+        // 5.4 DeepGen pack: board/gates/regen/references/stats + bulk send.
+        Spacer(Modifier.height(12.dp))
+        remember(project) { runCatching {
+            deepenGenBoard(project) }.getOrNull() }
+            ?.let { DeepGenBoardCard(it) { index -> openSceneAt(index) }
+                Spacer(Modifier.height(12.dp)) }
+        DeepGenGatesCard(
+            remember(project) { runCatching {
+                deepenGenBlockedScenes(project) }
+                .getOrDefault(emptyList()) }) { openSceneAt(it) }
+        Spacer(Modifier.height(12.dp))
+        DeepGenRegenCard(
+            remember(project) { runCatching {
+                deepenGenRegenQueue(project) }
+                .getOrDefault(emptyList()) }) { openSceneAt(it) }
+        Spacer(Modifier.height(12.dp))
+        remember(project) { runCatching {
+            deepenGenReferences(project) }.getOrNull() }
+            ?.let { DeepGenReferencesCard(it) { index ->
+                    openSceneAt(index) }
+                Spacer(Modifier.height(12.dp)) }
+        remember(project) { runCatching {
+            deepenGenStatsSummary(project) }.getOrNull() }
+            ?.let { DeepGenStatsCard(it)
+                Spacer(Modifier.height(12.dp)) }
+        Deep3DButton51(
+            tr("نسخ حزمة الإرسال الجماعي للتوليد",
+                "Copy bulk generation pack"),
+            Icons.Default.Send, Modifier.fillMaxWidth()) {
+            val text = runCatching {
+                deepenGenBulkSendText(project) }.getOrDefault("")
+            if (text.isBlank()) {
+                exportMessage =
+                    "لا مشاهد معلّقة للإرسال؛ كلها أُرسلت أو اعتُمدت"
+            } else {
+                val clipboard = context.getSystemService(
+                    ClipboardManager::class.java)
+                clipboard?.setPrimaryClip(
+                    ClipData.newPlainText("حزمة إرسال جماعي", text))
+                exportMessage =
+                    "نُسخت حزمة الإرسال الجماعي للمشاهد المعلّقة"
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        RecipeApplyCard(project, onChange = { changed ->
+            // 4.3: recipe apply pushes a scene-undo snapshot first,
+            // so the dialog's undo promise is real.
+            if (changed.scenes != project.scenes) {
+                undoStack = (undoStack + listOf(project.scenes))
+                    .takeLast(50)
+                redoStack = emptyList()
+            }
+            onChange(changed)
+        }, onMessage = { exportMessage = it })
+        // ---- Timeline (stage 6) ----
+        val (totalSeconds, readyCount) = remember(project.scenes) {
+            project.scenes.sumOf { it.duration } to project.scenes.count {
+                it.imageUri.isNotBlank() || it.videoUri.isNotBlank() }
+        }
+        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp),
+            border = BorderStroke(1.dp,
+                MaterialTheme.colorScheme.outline.copy(alpha = 0.35f))) {
+            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("الخط الزمني", style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold)
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Column(Modifier.weight(1f)) {
+                        Text("المدة الإجمالية", style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(formatDuration(totalSeconds),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold)
+                    }
+                    Column(Modifier.weight(1f)) {
+                        Text("المشاهد", style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("${project.scenes.size}",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold)
+                    }
+                    Column(Modifier.weight(1f)) {
+                        Text("وسائط مرفقة", style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("$readyCount / ${project.scenes.size}",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold)
+                    }
+                }
+                if (project.scenes.isNotEmpty()) {
+                    Row(verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("تكبير الخط الزمني",
+                            Modifier.weight(1f),
+                            style = MaterialTheme.typography.bodySmall)
+                        MetaChip("×${"%.1f".format(timelineZoom)}",
+                            Icons.Default.Timeline)
+                    }
+                    GoldSlider(value = timelineZoom, onValueChange = { timelineZoom = it },
+                        valueRange = 0.5f..3f, modifier = Modifier.fillMaxWidth())
+                    // 2.1 time ruler (second labels at each scene start) +
+                    // playhead marker on the selected scene, scrolling
+                    // together with the scene blocks below it.
+                    FilmStripFrame {
+                    Column(Modifier.fillMaxWidth()
+                        .horizontalScroll(rememberScrollState())) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        var cumSec = 0
+                        project.scenes.forEach { rulerScene ->
+                            val startSec = cumSec
+                            cumSec += rulerScene.duration
+                            val isSelected = rulerScene.id == selectedSceneId
+                            Box(Modifier.width(timelineBlockWidthDp(
+                                    rulerScene.duration, timelineZoom).dp)
+                                .height(28.dp)) {
+                                Column {
+                                    Row(verticalAlignment =
+                                            Alignment.CenterVertically) {
+                                        if (isSelected) Icon(
+                                            Icons.Default.PlayArrow,
+                                            contentDescription =
+                                                "المشهد المحدد يبدأ هنا",
+                                            tint = MaterialTheme
+                                                .colorScheme.primary,
+                                            modifier = Modifier.size(14.dp))
+                                        Text(formatDuration(startSec),
+                                            style = MaterialTheme
+                                                .typography.labelSmall,
+                                            fontWeight = if (isSelected)
+                                                FontWeight.Bold
+                                                else FontWeight.Normal,
+                                            color = if (isSelected)
+                                                MaterialTheme.colorScheme.primary
+                                                else MaterialTheme.colorScheme
+                                                    .onSurfaceVariant,
+                                            maxLines = 1)
+                                    }
+                                    Box(Modifier.fillMaxWidth()
+                                        .height(if (isSelected) 4.dp else 2.dp)
+                                        .clip(RoundedCornerShape(50))
+                                        .background(if (isSelected)
+                                            StudioGoldBright
+                                            else MaterialTheme.colorScheme
+                                                .outline.copy(alpha = 0.5f)))
+                                }
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(4.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        project.scenes.forEachIndexed { index, scene ->
+                            val hasMedia = scene.imageUri.isNotBlank() ||
+                                scene.videoUri.isNotBlank()
+                            var dragX by remember(scene.id) {
+                                mutableStateOf(0f) }
+                            Box(
+                                Modifier
+                                    .width(timelineBlockWidthDp(
+                                        scene.duration, timelineZoom).dp)
+                                    .height(64.dp)
+                                    .pointerInput(scene.id, project.scenes.size) {
+                                        detectDragGesturesAfterLongPress(
+                                            onDragStart = { dragX = 0f },
+                                            onDragEnd = { dragX = 0f },
+                                            onDragCancel = { dragX = 0f }
+                                        ) { change, dragAmount ->
+                                            change.consume()
+                                            dragX += dragAmount.x
+                                            val threshold = 70f
+                                            val currentIndex =
+                                                project.scenes.indexOfFirst {
+                                                    it.id == scene.id }
+                                            if (dragX > threshold &&
+                                                currentIndex >= 0 &&
+                                                currentIndex < project.scenes.lastIndex &&
+                                                canMoveScene(project.scenes,
+                                                    currentIndex,
+                                                    currentIndex + 1)) {
+                                                dragX = 0f
+                                                haptics.performIf(appSettings.haptics, 
+                                                    HapticFeedbackType.TextHandleMove)
+                                                selectedSceneId = scene.id
+                                                updateScenes(moveScene(
+                                                    project.scenes, currentIndex,
+                                                    currentIndex + 1))
+                                            } else if (dragX < -threshold &&
+                                                currentIndex > 0 &&
+                                                canMoveScene(project.scenes,
+                                                    currentIndex,
+                                                    currentIndex - 1)) {
+                                                dragX = 0f
+                                                haptics.performIf(appSettings.haptics, 
+                                                    HapticFeedbackType.TextHandleMove)
+                                                selectedSceneId = scene.id
+                                                updateScenes(moveScene(
+                                                    project.scenes, currentIndex,
+                                                    currentIndex - 1))
+                                            }
+                                        }
+                                    }
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(
+                                        if (scene.id == selectedSceneId)
+                                            StudioGoldBright
+                                        else if (hasMedia)
+                                            MaterialTheme.colorScheme.surfaceVariant
+                                        else MaterialTheme.colorScheme.errorContainer
+                                    )
+                                    .border(1.dp,
+                                        if (scene.id == selectedSceneId)
+                                            StudioGoldDeep
+                                        else MaterialTheme.colorScheme.outline
+                                            .copy(alpha = 0.4f),
+                                        RoundedCornerShape(12.dp))
+                                    .clickable {
+                                        openSceneAt(index, announce = false) }
+                                    .padding(6.dp)
+                            ) {
+                                Column {
+                                    if (scene.id == selectedSceneId)
+                                        Box(Modifier.fillMaxWidth()
+                                            .height(4.dp)
+                                            .clip(RoundedCornerShape(50))
+                                            .background(StudioCharcoal))
+                                    Text("${index + 1} • ${scene.duration}ث",
+                                        style = MaterialTheme
+                                            .typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = if (scene.id == selectedSceneId)
+                                            StudioCharcoal
+                                            else MaterialTheme.colorScheme
+                                                .onSurface,
+                                        maxLines = 1)
+                                    Row(verticalAlignment =
+                                            Alignment.CenterVertically,
+                                        horizontalArrangement =
+                                            Arrangement.spacedBy(3.dp)) {
+                                        sceneLabelColorArgb(
+                                            scene.colorLabel)?.let { argb ->
+                                            Box(Modifier.size(10.dp)
+                                                .clip(CircleShape)
+                                                .background(Color(argb)))
+                                        }
+                                        if (scene.locked) Icon(
+                                            Icons.Default.Lock,
+                                            contentDescription =
+                                                "مشهد مقفل",
+                                            modifier = Modifier.size(12.dp),
+                                            tint = if (
+                                                scene.id == selectedSceneId)
+                                                StudioCharcoal
+                                                else MaterialTheme
+                                                    .colorScheme.primary)
+                                        Text(scene.title,
+                                            style = MaterialTheme
+                                                .typography.labelSmall,
+                                            color = if (
+                                                scene.id == selectedSceneId)
+                                                StudioCharcoal
+                                                else MaterialTheme
+                                                    .colorScheme
+                                                    .onSurfaceVariant,
+                                            maxLines = 1,
+                                            overflow =
+                                                TextOverflow.Ellipsis)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    }
+                    }
+                    Text("المسطرة أعلى الكتل تُظهر ثانية بدء كل مشهد، والسهم الذهبي عند المشهد المحدد. اضغط كتلة لتحديد المشهد، واضغط مطولًا ثم اسحب لإعادة الترتيب. الأحمر بلا وسائط.",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    val selectedIndex = project.scenes.indexOfFirst {
+                        it.id == selectedSceneId }
+                    if (selectedIndex >= 0) {
+                        val range = sceneTimeRangeMs(
+                            project.scenes, selectedIndex)
+                        Row(verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement =
+                                Arrangement.spacedBy(8.dp)) {
+                            MetaChip("المحدد: المشهد " +
+                                "${selectedIndex + 1} من " +
+                                formatDuration((range?.first ?: 0L)
+                                    .div(1000).toInt()) + " إلى " +
+                                formatDuration((range?.second ?: 0L)
+                                    .div(1000).toInt()),
+                                Icons.Default.PlayArrow)
+                            CrossLinkButton(Icons.Default.Subtitles,
+                                "ترجمة هذا المشهد",
+                                onClick = { onNavigate(
+                                    EditorSection.SUBTITLES) })
+                        }
+                    }
+                    // 1.1 audio bars: narration/music span vs scene timeline
+                    val narrationMs by produceState<Long?>(
+                        null, project.narrationAudioUri) {
+                        value = kotlinx.coroutines.withContext(
+                            kotlinx.coroutines.Dispatchers.IO) {
+                            runCatching { mediaDurationMs(context,
+                                project.narrationAudioUri) }.getOrNull() } }
+                    val musicMs by produceState<Long?>(
+                        null, project.musicAudioUri) {
+                        value = kotlinx.coroutines.withContext(
+                            kotlinx.coroutines.Dispatchers.IO) {
+                            runCatching { mediaDurationMs(context,
+                                project.musicAudioUri) }.getOrNull() } }
+                    @Composable fun audioBar(label: String, offsetSec: Int, durationMs: Long?,
+                                 color: Color) {
+                        if (durationMs == null || totalSeconds <= 0) return
+                        val startFrac = (offsetSec.toFloat() / totalSeconds)
+                            .coerceIn(0f, 1f)
+                        val widthFrac = ((durationMs / 1000f) / totalSeconds)
+                            .coerceIn(0.02f, 1f - startFrac)
+                        Text(label, style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Box(Modifier.fillMaxWidth().height(14.dp)
+                            .clip(RoundedCornerShape(50))
+                            .background(MaterialTheme.colorScheme.surfaceVariant)) {
+                            Box(Modifier.fillMaxHeight()
+                                .fillMaxWidth(widthFrac)
+                                .padding(start = (startFrac * 300).dp)
+                                .background(color))
+                        }
+                    }
+                    audioBar("الراوي: ${narrationMs?.div(1000) ?: 0}ث" +
+                        if (project.narrationOffsetSec > 0)
+                            " (يبدأ بعد ${project.narrationOffsetSec}ث)" else "",
+                        project.narrationOffsetSec, narrationMs,
+                        MaterialTheme.colorScheme.primary)
+                    audioBar("الموسيقى: ${musicMs?.div(1000) ?: 0}ث (تتكرر إن قصرت)",
+                        project.musicOffsetSec, musicMs,
+                        MaterialTheme.colorScheme.secondary)
+                }
+            }
+        }
+        // ---- 2.3 batch scene tools ----
+        Spacer(Modifier.height(14.dp))
+        StudioCard {
+            Row(verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(Icons.Default.Tune,
+                    contentDescription = "أدوات جماعية للمشاهد",
+                    tint = MaterialTheme.colorScheme.primary)
+                Text("أدوات جماعية للمشاهد",
+                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.titleMedium)
+            }
+            Text("المشاهد المقفلة لا تتغير مدتها ولا تُحذف ولا تتحرك.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            var batchDuration by remember { mutableStateOf("8") }
+            var totalDuration by remember {
+                mutableStateOf(project.scenes.sumOf { it.duration }
+                    .toString()) }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                OutlinedTextField(batchDuration, { batchDuration = it },
+                    label = { Text("مدة موحدة (ث)") },
+                    modifier = Modifier.weight(1f), singleLine = true)
+                OutlinedButton(onClick = {
+                    val sec = batchDuration.toIntOrNull()
+                    if (sec != null) {
+                        updateScenes(batchSetDuration(project.scenes, sec))
+                        exportMessage = "طُبّقت مدة ${sec}ث على " +
+                            "المشاهد غير المقفلة"
+                    } else exportMessage = "أدخل مدة صحيحة بالثواني"
+                }, enabled = project.scenes.isNotEmpty(),
+                    modifier = Modifier.heightIn(min = 52.dp)) {
+                    Text("تطبيق على الكل")
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                OutlinedTextField(totalDuration, { totalDuration = it },
+                    label = { Text("المدة الكلية (ث)") },
+                    modifier = Modifier.weight(1f), singleLine = true)
+                OutlinedButton(onClick = {
+                    val total = totalDuration.toIntOrNull()
+                    if (total != null) {
+                        updateScenes(distributeDurations(
+                            project.scenes, total))
+                        exportMessage = "وُزّعت المدة على المشاهد " +
+                            "حسب كلمات التعليق/البرومبت لكل مشهد"
+                    } else exportMessage = "أدخل مدة كلية صحيحة"
+                }, enabled = project.scenes.isNotEmpty(),
+                    modifier = Modifier.heightIn(min = 52.dp)) {
+                    Text("توزيع حسب الكلمات")
+                }
+            }
+            Text("إعداد حركة لكل المشاهد",
+                style = MaterialTheme.typography.bodySmall,
+                fontWeight = FontWeight.SemiBold)
+            Row(Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf("documentary" to "وثائقي هادئ",
+                    "energetic" to "حماسي منحني",
+                    "cinematic" to "سينمائي عميق").forEach {
+                        (preset, label) ->
+                    OutlinedButton(onClick = {
+                        updateScenes(applyMotionPreset(
+                            project.scenes, preset))
+                        exportMessage = "طُبّقت حركة «$label» على كل المشاهد"
+                    }, enabled = project.scenes.isNotEmpty(),
+                        modifier = Modifier.heightIn(min = 48.dp)) {
+                        Text(label)
+                    }
+                }
+            }
+            Text("إعداد فلتر لكل المشاهد",
+                style = MaterialTheme.typography.bodySmall,
+                fontWeight = FontWeight.SemiBold)
+            Row(Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf("warm" to "دافئ", "cold" to "بارد",
+                    "cinematic" to "سينمائي",
+                    "bw" to "أبيض وأسود").forEach { (preset, label) ->
+                    OutlinedButton(onClick = {
+                        updateScenes(applyFilterPreset(
+                            project.scenes, preset))
+                        exportMessage = "طُبّق فلتر «$label» على كل المشاهد"
+                    }, enabled = project.scenes.isNotEmpty(),
+                        modifier = Modifier.heightIn(min = 48.dp)) {
+                        Text(label)
+                    }
+                }
+            }
+            Text("مدة انتقال التلاشي: " +
+                "${"%.1f".format(project.transitionDurationSec)} ثانية",
+                style = MaterialTheme.typography.bodySmall)
+            GoldSlider(value = project.transitionDurationSec,
+                onValueChange = {
+                    onChange(project.copy(transitionDurationSec = it)) },
+                valueRange = 0.2f..1.5f, modifier = Modifier.fillMaxWidth())
+            val selectedScene = project.scenes.firstOrNull {
+                it.id == selectedSceneId }
+            Row(Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = {
+                    val index = project.scenes.indexOfFirst {
+                        it.id == selectedSceneId }
+                    val inserted = insertSceneAfter(project.scenes, index,
+                        defaultScene(appSettings, "مشهد جديد"))
+                    updateScenes(inserted)
+                    selectedSceneId = inserted.getOrNull(index + 1)?.id
+                    exportMessage = "أُدرج مشهد جديد بعد المشهد المحدد"
+                }, enabled = selectedScene != null,
+                    modifier = Modifier.heightIn(min = 48.dp)) {
+                    Icon(Icons.Default.Add,
+                        contentDescription = "إدراج مشهد بعد المحدد")
+                    Spacer(Modifier.width(6.dp))
+                    Text("إدراج بعد المحدد")
+                }
+                OutlinedButton(onClick = {
+                    if (selectedScene != null) {
+                        updateScenes(pasteAdjustmentsToAll(
+                            project.scenes, selectedScene))
+                        exportMessage = "نُسخت تعديلات " +
+                            "«${selectedScene.title}» إلى كل المشاهد"
+                    }
+                }, enabled = selectedScene != null,
+                    modifier = Modifier.heightIn(min = 48.dp)) {
+                    Icon(Icons.Default.ContentPaste,
+                        contentDescription = "لصق التعديلات على الكل")
+                    Spacer(Modifier.width(6.dp))
+                    Text("نسخ تعديلات المحدد للكل")
+                }
+            }
+            if (selectedScene == null) Text(
+                "حدّد مشهدًا من الخط الزمني لتفعيل الإدراج والنسخ.",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Spacer(Modifier.height(14.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("المشاهد (${project.scenes.size})",
+                style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.weight(1f))
+            FilledTonalButton(onClick = {
+                updateScenes(project.scenes +
+                    defaultScene(appSettings, "مشهد ${project.scenes.size + 1}"))
+            }, modifier = Modifier.heightIn(min = 48.dp)) {
+                Icon(Icons.Default.Add, contentDescription = "إضافة مشهد")
+                Text("إضافة مشهد")
+            }
+        }
+        OutlinedButton(onClick = { bulkImagesPicker.safeLaunch(arrayOf("image/*")) },
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+            Icon(Icons.Default.Collections,
+                contentDescription = "إضافة صور دفعة واحدة")
+            Spacer(Modifier.width(6.dp))
+            Text("إضافة صور دفعة واحدة (مشهد لكل صورة)")
+        }
+        if (exportMessage.isNotBlank())
+            Text(exportMessage, style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.primary)
+        Spacer(Modifier.height(10.dp))
+        if (project.scenes.isEmpty()) {
+            EmptyState(Icons.Default.VideoLibrary, "لا مشاهد بعد",
+                "أضف أول مشهد واربط به صورة أو فيديو لبدء الإنتاج.",
+                actionLabel = "إضافة مشهد",
+                onAction = { updateScenes(listOf(defaultScene(appSettings, "مشهد 1"))) })
+            Spacer(Modifier.height(10.dp))
+        }
+        val sceneStarts = remember(project.scenes) {
+            sceneStartSeconds(project.scenes) }
+        val sceneCues = remember(project.subtitlesSrt) {
+            runCatching { parseSrt(project.subtitlesSrt).first }
+                .getOrDefault(emptyList()) }
+        // 4.1: render scene cards in pages so opening a huge project
+        // never composes hundreds of heavy cards at once (OOM/ANR).
+        // 5.2 deepening pack: safe paging for huge scene lists.
+        val scenePage = deepenPage(project.scenes,
+            pagesShown = (visibleSceneCount + 29) / 30, pageSize = 30)
+        scenePage.items.forEachIndexed { index, scene ->
+          key(index.toString() + "|" + scene.id) {
+            SceneCard(index + 1, scene, project,
+                selected = scene.id == selectedSceneId,
+                canMoveUp = index > 0,
+                canMoveDown = index < project.scenes.lastIndex,
+                onMove = { direction ->
+                    haptics.performIf(appSettings.haptics, HapticFeedbackType.TextHandleMove)
+                    val list = project.scenes.toMutableList()
+                    val to = index + direction
+                    if (canMoveScene(project.scenes, index, to)) {
+                        val item = list.removeAt(index)
+                        list.add(to, item)
+                        updateScenes(list)
+                    }
+                },
+                onChange = { changed ->
+                    updateScenes(project.scenes.map {
+                        if (it.id == changed.id) changed else it })
+                },
+                onSplit = {
+                    val (a, b) = splitScene(scene)
+                    updateScenes(project.scenes.toMutableList().apply {
+                        set(index, a); add(index + 1, b)
+                    })
+                },
+                onDuplicate = {
+                    updateScenes(project.scenes.toMutableList().apply {
+                        add(index + 1, scene.copy(
+                            id = UUID.randomUUID().toString(),
+                            title = scene.title + " (نسخة)"))
+                    })
+                },
+                onApplyMotionToAll = {
+                    updateScenes(applyMotionRecipeToAll(
+                        project.scenes, scene))
+                    exportMessage = "طُبّقت وصفة حركة «${scene.title}» على كل المشاهد"
+                },
+                onApplyMotionToFollowing = {
+                    updateScenes(applyMotionRecipeToFollowing(
+                        project.scenes, index, scene))
+                    exportMessage = "طُبّقت وصفة حركة «${scene.title}» " +
+                        "على المشاهد التالية"
+                },
+                onApplyFilterToAll = {
+                    updateScenes(applyFilterToAll(project.scenes, scene))
+                    exportMessage = "طُبّقت فلاتر «${scene.title}» على كل المشاهد"
+                },
+                onCopySettingsToAll = {
+                    updateScenes(project.scenes.map {
+                        if (it.id == scene.id) it else copySceneSettings(scene, it) })
+                    exportMessage = "نُسخت إعدادات «${scene.title}» لكل المشاهد"
+                },
+                onDelete = {
+                    val before = project.scenes
+                    updateScenes(project.scenes.filterNot { it.id == scene.id })
+                    haptics.performIf(appSettings.haptics, HapticFeedbackType.LongPress)
+                    onUndoNotice("حُذف ${scene.title}") {
+                        onChange(project.copy(scenes = before)) }
+                },
+                startSec = sceneStarts.getOrElse(index) { 0 },
+                cueCount = cueIndicesForScene(
+                    sceneCues, project.scenes, index).size,
+                expanded = scene.id in expandedSceneIds,
+                onExpandedChange = { open ->
+                    expandedSceneIds = if (open)
+                        expandedSceneIds + scene.id
+                    else expandedSceneIds - scene.id
+                },
+                onOpenSubtitles = {
+                    selectedSceneId = scene.id
+                    onNavigate(EditorSection.SUBTITLES)
+                },
+                onInsertAfter = {
+                    val inserted = insertSceneAfter(project.scenes, index,
+                        defaultScene(appSettings, "مشهد جديد"))
+                    updateScenes(inserted)
+                    selectedSceneId = inserted.getOrNull(index + 1)?.id
+                },
+                onMergeNext = {
+                    val merged = deepenCoreMergeScenes(
+                        project.scenes, index)
+                    if (merged != project.scenes) {
+                        updateScenes(merged)
+                        exportMessage = "دُمج المشهد ${index + 1} مع التالي؛ " +
+                            "التراجع متاح"
+                    } else exportMessage =
+                        "تعذر الدمج: مشهد مقفل أو لا مشهد تالٍ"
+                },
+                onProjectChange = onChange)
+            Spacer(Modifier.height(10.dp))
+          }
+        }
+
+        if (scenePage.hasMore) {
+            OutlinedButton(onClick = { visibleSceneCount += 30 },
+                modifier = Modifier.fillMaxWidth()
+                    .heightIn(min = 52.dp)) {
+                Text(tr("عرض المزيد من المشاهد " +
+                    "(${project.scenes.size - visibleSceneCount} متبقٍ)",
+                    "Show more scenes " +
+                    "(${project.scenes.size - visibleSceneCount} left)"))
+            }
+            Spacer(Modifier.height(10.dp))
+        }
+        // ---- 2.0 media bin: real attached files, sizes, missing flags,
+        // re-link and remove; storage usage for this project. ----
+        Spacer(Modifier.height(8.dp))
+        val binEntries = remember(project) { mediaBinEntries(project) }
+        val binUris = binEntries.map { it.uriString }
+        // 4.1: file probing off the main thread on editor open.
+        val binSizes by produceState<List<Long>>(
+            emptyList(), binUris) {
+            value = kotlinx.coroutines.withContext(
+                kotlinx.coroutines.Dispatchers.IO) {
+                binEntries.map { runCatching {
+                    uriSizeBytes(context, it.uriString) }
+                    .getOrDefault(-1L) } } }
+        val binMissing by produceState<List<Boolean>>(
+            emptyList(), binUris) {
+            value = kotlinx.coroutines.withContext(
+                kotlinx.coroutines.Dispatchers.IO) {
+                binEntries.map { !runCatching {
+                    uriReadable(context, it.uriString) }
+                    .getOrDefault(false) } } }
+        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp),
+            border = BorderStroke(1.dp,
+                MaterialTheme.colorScheme.outline.copy(alpha = 0.35f))) {
+            Column(Modifier.padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Icon(Icons.Default.FolderOpen,
+                        contentDescription = "مكتبة وسائط المشروع",
+                        tint = MaterialTheme.colorScheme.primary)
+                    Text("مكتبة وسائط المشروع (${binEntries.size})",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold)
+                }
+                val knownBytes = binSizes.filter { it >= 0 }.sum()
+                Text("حجم الوسائط المرتبطة المعروف: ${formatBytes(knownBytes)}" +
+                    " • مفقود/غير مقروء: ${binMissing.count { it }}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (binEntries.isEmpty()) {
+                    Text("لا وسائط مرتبطة بعد؛ أرفق صورة أو فيديو " +
+                        "لأي مشهد، أو استورد مقاطع جاهزة دفعة واحدة.",
+                        style = MaterialTheme.typography.bodySmall)
+                    SmartImportButton(project, onChange,
+                        onMessage = { exportMessage = it })
+                }
+                binEntries.forEachIndexed { i, entry ->
+                    Row(verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Icon(if (binMissing.getOrElse(i) { false }) Icons.Default.LinkOff
+                            else Icons.Default.CheckCircle,
+                            contentDescription = if (binMissing.getOrElse(i) { false })
+                                "وسيط مفقود" else "وسيط جاهز",
+                            tint = if (binMissing.getOrElse(i) { false })
+                                MaterialTheme.colorScheme.error
+                            else MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(20.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(entry.label, fontWeight = FontWeight.SemiBold,
+                                style = MaterialTheme.typography.bodySmall)
+                            Text(uriDisplayName(context, entry.uriString) +
+                                " • " + formatBytes(binSizes.getOrElse(i) { -1L }) +
+                                if (binMissing.getOrElse(i) { false })
+                                    " • مفقود أو انتهت صلاحيته" else "",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = if (binMissing.getOrElse(i) { false })
+                                    MaterialTheme.colorScheme.error
+                                else MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1)
+                        }
+                        TextButton(onClick = {
+                            val sceneIndex = project.scenes
+                                .indexOfFirst { it.id == entry.sceneId }
+                            if (entry.sceneId != null && sceneIndex >= 0)
+                                openSceneAt(sceneIndex)
+                            else onNavigate(sectionForMediaKind(entry.kind))
+                        }, modifier = Modifier.heightIn(min = 48.dp)) {
+                            Text(if (entry.sceneId != null)
+                                "المشهد" else "الصوت")
+                        }
+                        TextButton(onClick = {
+                            pendingRelink = entry
+                            relinkPicker.safeLaunch(arrayOf(
+                                when (entry.kind) {
+                                    "image", "watermark", "reference" ->
+                                        "image/*"
+                                    "video" -> "video/*"
+                                    else -> "audio/*"
+                                }))
+                        }, modifier = Modifier.heightIn(min = 48.dp)) {
+                            Text("إعادة ربط")
+                        }
+                        IconButton(onClick = {
+                            onChange(unlinkMediaEntry(project, entry))
+                            exportMessage = "فُك ارتباط ${entry.label}"
+                        }, modifier = Modifier.size(48.dp)) {
+                            Icon(Icons.Default.Delete,
+                                contentDescription = "فك ارتباط الوسيط")
+                        }
+                    }
+                }
+            }
+        }
+        // ---- 2.0 prompt pack (replaces display-only BYOK fields: the app
+        // is local-only, so no provider fields implying sending) ----
+        Spacer(Modifier.height(8.dp))
+        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp),
+            border = BorderStroke(1.dp,
+                MaterialTheme.colorScheme.outline.copy(alpha = 0.35f))) {
+            Column(Modifier.padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Icon(Icons.Default.AutoAwesome,
+                        contentDescription = "مساعد البرومبتات المحلي",
+                        tint = MaterialTheme.colorScheme.primary)
+                    Text("مساعد البرومبتات المحلي",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold)
+                }
+                Text("يولّد برومبت صورة وفيديو لكل مشهد على الهاتف دون " +
+                    "إنترنت. انسخ الحزمة كاملة أو احفظها ملفًا، ولّد " +
+                    "الوسائط بأداتك الخارجية إن أردت، ثم أرفقها هنا. " +
+                    "التطبيق نفسه لا يتصل بأي خدمة.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = {
+                        val clipboard = context.getSystemService(
+                            ClipboardManager::class.java)
+                        clipboard?.setPrimaryClip(ClipData.newPlainText(
+                            "برومبتات ${project.title}",
+                            buildPromptPack(project)))
+                        exportMessage = "نُسخت حزمة البرومبتات كاملة"
+                    }, enabled = project.scenes.isNotEmpty(),
+                        modifier = Modifier.heightIn(min = 48.dp)) {
+                        Icon(Icons.Default.ContentPaste,
+                            contentDescription = "نسخ البرومبتات")
+                        Spacer(Modifier.width(6.dp)); Text("نسخ الكل")
+                    }
+                    OutlinedButton(onClick = {
+                        promptFileSaver.safeLaunch(
+                            project.title.replace(" ", "_") + "_prompts.txt")
+                    }, enabled = project.scenes.isNotEmpty(),
+                        modifier = Modifier.heightIn(min = 48.dp)) {
+                        Icon(Icons.Default.Save,
+                            contentDescription = "حفظ ملف البرومبتات")
+                        Spacer(Modifier.width(6.dp)); Text("حفظ ملف")
+                    }
+                }
+                val firstMissing = project.scenes.indexOfFirst {
+                    it.imageUri.isBlank() && it.videoUri.isBlank() }
+                if (firstMissing >= 0) CrossLinkButton(
+                    Icons.Default.Timeline,
+                    "أول مشهد بلا وسائط: المشهد ${firstMissing + 1}",
+                    onClick = { openSceneAt(firstMissing) })
+                else if (project.scenes.isNotEmpty()) MetaChip(
+                    "كل المشاهد جاهزة الوسائط", Icons.Default.CheckCircle)
+            }
+        }
+        Spacer(Modifier.height(96.dp))
+      }
+      EditorFooterNav(section, onNavigate)
+    }
+    // 2.1 floating add-scene action, always reachable while scrolling scenes.
+    if (section == EditorSection.SCENES) FloatingActionButton(
+        onClick = {
+            updateScenes(project.scenes +
+                defaultScene(appSettings, "مشهد ${project.scenes.size + 1}"))
+        },
+        containerColor = StudioGoldBright,
+        contentColor = StudioCharcoal,
+        shape = RoundedCornerShape(18.dp),
+        modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp)) {
+        Icon(Icons.Default.Add, contentDescription = "إضافة مشهد")
+    }
+    }
+}
+
+/** 2.0 teleprompter: large auto-scrolling narration for recording the
+ *  voiceover on the phone. Speed and font size adjustable, tap to pause. */
+@Composable
+fun TeleprompterDialog(text: String, onDismiss: () -> Unit) {
+    var playing by remember { mutableStateOf(false) }
+    var speed by remember { mutableStateOf(1f) }
+    var fontSize by remember { mutableStateOf(30f) }
+    val scrollState = rememberScrollState()
+    LaunchedEffect(playing, speed) {
+        while (playing) {
+            delay(50)
+            val next = scrollState.value + (speed * 2).toInt().coerceAtLeast(1)
+            if (next >= scrollState.maxValue) {
+                playing = false
+            } else scrollState.scrollTo(next)
+        }
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { StudioDialogTitle(Icons.Default.RecordVoiceOver, "ملقّن القراءة — سجّل تعليقك") },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Box(Modifier.fillMaxWidth().height(320.dp)
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(Color.Black)
+                    .clickable { playing = !playing }
+                    .padding(16.dp)) {
+                    Text(text,
+                        modifier = Modifier.verticalScroll(scrollState),
+                        color = Color.White,
+                        fontSize = fontSize.sp,
+                        lineHeight = (fontSize * 1.6f).sp,
+                        fontWeight = FontWeight.SemiBold)
+                }
+                Text("سرعة التمرير", style = MaterialTheme.typography.bodySmall)
+                GoldSlider(value = speed, onValueChange = { speed = it },
+                    valueRange = 0.3f..3f, modifier = Modifier.fillMaxWidth())
+                Text("حجم الخط", style = MaterialTheme.typography.bodySmall)
+                GoldSlider(value = fontSize, onValueChange = { fontSize = it },
+                    valueRange = 20f..44f, modifier = Modifier.fillMaxWidth())
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = { playing = !playing },
+                        modifier = Modifier.heightIn(min = 48.dp)) {
+                        Icon(if (playing) Icons.Default.Pause
+                            else Icons.Default.PlayArrow,
+                            contentDescription = "تشغيل التمرير")
+                        Spacer(Modifier.width(6.dp))
+                        Text(if (playing) "إيقاف" else "بدء التمرير")
+                    }
+                    val teleScope = rememberCoroutineScope()
+                    OutlinedButton(onClick = {
+                        playing = false
+                        teleScope.launch { scrollState.scrollTo(0) }
+                    }, modifier = Modifier.heightIn(min = 48.dp)) {
+                        Text("إعادة من الأعلى")
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss,
+            modifier = Modifier.heightIn(min = 48.dp)) { Text("إغلاق") } })
+}
+
+@Composable
+fun SubtitleSection(
+    project: VideoProject,
+    onChange: (VideoProject) -> Unit,
+    onImport: () -> Unit,
+    onExport: () -> Unit,
+    onPreview: () -> Unit = {},
+    onNotice: (String) -> Unit = {},
+    // 2.2 cross-links: cue -> its scene; empty state -> scenes
+    onOpenScene: (Int) -> Unit = {},
+    onOpenScenes: () -> Unit = {},
+    // 2.3 save VTT/TXT text through the editor's file saver
+    onSaveText: (String, String) -> Unit = { _, _ -> }
+) {
+    val (cues, errors) = remember(project.subtitlesSrt) { parseSrt(project.subtitlesSrt) }
+    var pendingCueDelete by remember { mutableStateOf<Int?>(null) }
+    // 5.6 DeepCore cue tools: last results + one-step SRT undo.
+    var cueOpResults by remember(project.id) {
+        mutableStateOf<List<DeepCoreCueOpResult>>(emptyList()) }
+    var previousSrt by remember(project.id) { mutableStateOf<String?>(null) }
+    fun applyCueOp(result: DeepCoreCueOpResult) {
+        if (result.applied) {
+            previousSrt = project.subtitlesSrt
+            onChange(project.copy(subtitlesSrt = formatSrt(result.cues)))
+        }
+        cueOpResults = (listOf(result) + cueOpResults).take(5)
+        onNotice(result.detail)
+    }
+    // 2.2 cohesion: same summary-chip language as every other section.
+    Row(Modifier.horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        MetaChip("${cues.size} سطر ترجمة", Icons.Default.Subtitles)
+        MetaChip("${project.scenes.size} مشاهد",
+            Icons.Default.Timeline)
+        MetaChip(if (project.subtitleBurnIn) "الحرق مفعّل"
+            else "الحرق غير مفعّل", Icons.Default.CheckCircle)
+        val uncovered = scenesWithoutCues(project, cues)
+        MetaChip("مشاهد بلا ترجمة: ${uncovered.size}",
+            Icons.Default.Warning)
+    }
+    val firstUncovered = scenesWithoutCues(project, cues).firstOrNull()
+    if (firstUncovered != null && cues.isNotEmpty()) CrossLinkButton(
+        Icons.Default.Timeline,
+        "أول مشهد بلا سطر ترجمة: المشهد ${firstUncovered + 1}",
+        onClick = { onOpenScene(firstUncovered) })
+    Spacer(Modifier.height(8.dp))
+    // 5.6 DeepCore: clamp to video / retime to scene bounds / undo.
+    DeepCoreCueToolsCard(cueOpResults)
+    Spacer(Modifier.height(8.dp))
+    Row(Modifier.horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedButton(onClick = {
+            val totalMs = storyboardTotalMs(project.scenes)
+            val clamped = deepenCoreClampCues(cues, totalMs)
+            applyCueOp(DeepCoreCueOpResult(clamped,
+                clamped != cues,
+                if (clamped != cues)
+                    "قُصّت الأسطر إلى حدود مدة الفيديو"
+                else "الأسطر داخل حدود الفيديو أصلًا"))
+        }, enabled = cues.isNotEmpty() && project.scenes.isNotEmpty(),
+            modifier = Modifier.heightIn(min = 48.dp)) {
+            Text("قصّ لحدود الفيديو") }
+        OutlinedButton(onClick = {
+            val retimed = deepenCoreRetimedToScenes(cues, project.scenes)
+            applyCueOp(DeepCoreCueOpResult(retimed,
+                retimed != cues,
+                if (retimed != cues)
+                    "أُعيد توقيت الأسطر داخل حدود مشاهدها"
+                else "لا سطر يتجاوز حدود مشهده"))
+        }, enabled = cues.isNotEmpty() && project.scenes.isNotEmpty(),
+            modifier = Modifier.heightIn(min = 48.dp)) {
+            Text("إعادة توقيت على المشاهد") }
+        OutlinedButton(onClick = {
+            val prev = previousSrt
+            if (prev != null) {
+                onChange(project.copy(subtitlesSrt = prev))
+                previousSrt = null
+                onNotice("تراجعت عن آخر عملية أسطر")
+            }
+        }, enabled = previousSrt != null,
+            modifier = Modifier.heightIn(min = 48.dp)) {
+            Text("تراجع عن عملية الأسطر") }
+    }
+    Spacer(Modifier.height(8.dp))
+    Row(Modifier.horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedButton(onClick = onImport,
+            modifier = Modifier.heightIn(min = 48.dp)) {
+            Icon(Icons.Default.FileUpload, contentDescription = "استيراد SRT")
+            Spacer(Modifier.width(6.dp)); Text("استيراد SRT")
+        }
+        OutlinedButton(onClick = onExport,
+            enabled = project.subtitlesSrt.isNotBlank(),
+            modifier = Modifier.heightIn(min = 48.dp)) {
+            Icon(Icons.Default.FileDownload, contentDescription = "تصدير SRT")
+            Spacer(Modifier.width(6.dp)); Text("تصدير SRT")
+        }
+        OutlinedButton(onClick = {
+            onSaveText(project.title.replace(" ", "_") + ".vtt",
+                formatVtt(cues))
+        }, enabled = cues.isNotEmpty(),
+            modifier = Modifier.heightIn(min = 48.dp)) {
+            Icon(Icons.Default.FileDownload, contentDescription = "تصدير VTT")
+            Spacer(Modifier.width(6.dp)); Text("تصدير VTT")
+        }
+        OutlinedButton(onClick = {
+            onSaveText(project.title.replace(" ", "_") + ".txt",
+                formatSubtitleTxt(cues))
+        }, enabled = cues.isNotEmpty(),
+            modifier = Modifier.heightIn(min = 48.dp)) {
+            Icon(Icons.Default.FileDownload, contentDescription = "تصدير TXT")
+            Spacer(Modifier.width(6.dp)); Text("تصدير TXT")
+        }
+        OutlinedButton(onClick = {
+            val start = (cues.lastOrNull()?.endMs ?: 0L)
+            val next = cues + SubtitleCue(start, start + 3000, "نص جديد")
+            onChange(project.copy(subtitlesSrt = formatSrt(next)))
+        }, modifier = Modifier.heightIn(min = 48.dp)) {
+            Icon(Icons.Default.Add, contentDescription = "إضافة سطر ترجمة")
+            Spacer(Modifier.width(6.dp)); Text("إضافة سطر")
+        }
+    }
+    // 1.3 fix: total duration computed in composition, not inside onClick
+    // (remember() in a click lambda does not compile).
+    val totalSceneSec = remember(project.scenes) {
+        project.scenes.sumOf { it.duration } }
+    OutlinedButton(onClick = {
+        val generated = narrationToCues(project.narration, totalSceneSec)
+        if (generated.isNotEmpty()) {
+            onChange(project.copy(subtitlesSrt = formatSrt(generated)))
+            onNotice("وُلّدت ${generated.size} أسطر ترجمة؛ راجع توقيتها")
+        } else onNotice("تعذر توليد الترجمة: اكتب نص التعليق أولًا")
+    }, enabled = project.narration.isNotBlank() &&
+        project.scenes.isNotEmpty(),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+        Icon(Icons.Default.AutoAwesome, contentDescription = "توليد الترجمة")
+        Spacer(Modifier.width(6.dp))
+        Text("توليد الترجمة من نص التعليق (تقسيم جمل وتوقيت تقديري)",
+            maxLines = 2, overflow = TextOverflow.Ellipsis)
+    }
+    // 2.0: shift all cues and find/replace inside subtitles.
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedButton(onClick = {
+            onChange(project.copy(
+                subtitlesSrt = formatSrt(nudgeCues(cues, -500))))
+            onNotice("أُزيحت الترجمة نصف ثانية للخلف")
+        }, enabled = cues.isNotEmpty(),
+            modifier = Modifier.heightIn(min = 48.dp)) {
+            Text("إزاحة الكل −٠٫٥ث")
+        }
+        OutlinedButton(onClick = {
+            onChange(project.copy(
+                subtitlesSrt = formatSrt(nudgeCues(cues, 500))))
+            onNotice("أُزيحت الترجمة نصف ثانية للأمام")
+        }, enabled = cues.isNotEmpty(),
+            modifier = Modifier.heightIn(min = 48.dp)) {
+            Text("إزاحة الكل +٠٫٥ث")
+        }
+    }
+    var cueFind by remember { mutableStateOf("") }
+    var cueReplace by remember { mutableStateOf("") }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedTextField(cueFind, { cueFind = it },
+            label = { Text("بحث في الترجمة") },
+            modifier = Modifier.weight(1f), singleLine = true)
+        OutlinedTextField(cueReplace, { cueReplace = it },
+            label = { Text("استبدال بـ") },
+            modifier = Modifier.weight(1f), singleLine = true)
+        OutlinedButton(onClick = {
+            val (updated, count) = replaceInCues(cues, cueFind, cueReplace)
+            if (count > 0) {
+                onChange(project.copy(subtitlesSrt = formatSrt(updated)))
+                onNotice("استُبدل $count موضع في الترجمة")
+            } else onNotice("لم يُعثر على النص في الترجمة")
+        }, enabled = cueFind.isNotEmpty() && cues.isNotEmpty(),
+            modifier = Modifier.heightIn(min = 48.dp)) {
+            Text("استبدال الكل")
+        }
+    }
+    OutlinedButton(onClick = onPreview,
+        modifier = Modifier.heightIn(min = 48.dp)) {
+        Icon(Icons.Default.Visibility, contentDescription = "معاينة الفيديو")
+        Spacer(Modifier.width(6.dp)); Text("إلى معاينة الفيديو")
+    }
+    if (cues.isEmpty()) {
+        EmptyState(Icons.Default.Subtitles, "لا أسطر ترجمة بعد",
+            "استورد ملف SRT أو ولّد الأسطر من نص التعليق أو أضف سطرًا يدويًا.",
+            actionLabel = "إلى المشاهد ونص التعليق",
+            onAction = onOpenScenes)
+    }
+    if (errors.isNotEmpty()) {
+        Text("أخطاء في الترجمة: " + errors.joinToString("؛ "),
+            color = MaterialTheme.colorScheme.error,
+            style = MaterialTheme.typography.bodySmall)
+    }
+    cues.forEachIndexed { index, cue ->
+        Card(Modifier.fillMaxWidth().padding(vertical = 5.dp),
+            shape = RoundedCornerShape(18.dp),
+            border = BorderStroke(1.dp,
+                MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))) {
+            Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(30.dp).clip(CircleShape)
+                        .background(goldBrush()),
+                        contentAlignment = Alignment.Center) {
+                        Text("${index + 1}", fontWeight = FontWeight.Bold,
+                            color = StudioCharcoal,
+                            style = MaterialTheme.typography.labelMedium)
+                    }
+                    OutlinedTextField(
+                        (cue.startMs / 1000.0).toString(),
+                        { value ->
+                            val sec = value.toDoubleOrNull()
+                            if (sec != null) {
+                                val updated = cues.toMutableList()
+                                updated[index] = cue.copy(startMs = (sec * 1000).toLong())
+                                onChange(project.copy(subtitlesSrt = formatSrt(updated)))
+                            }
+                        },
+                        label = { Text("بداية (ث)") },
+                        modifier = Modifier.weight(1f), singleLine = true)
+                    OutlinedTextField(
+                        (cue.endMs / 1000.0).toString(),
+                        { value ->
+                            val sec = value.toDoubleOrNull()
+                            if (sec != null) {
+                                val updated = cues.toMutableList()
+                                updated[index] = cue.copy(endMs = (sec * 1000).toLong())
+                                onChange(project.copy(subtitlesSrt = formatSrt(updated)))
+                            }
+                        },
+                        label = { Text("نهاية (ث)") },
+                        modifier = Modifier.weight(1f), singleLine = true)
+                    IconButton(onClick = { pendingCueDelete = index },
+                        modifier = Modifier.size(48.dp)) {
+                        Icon(Icons.Default.Delete, contentDescription = "حذف السطر")
+                    }
+                }
+                Row(Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    MetaChip("من ${cue.startMs / 1000.0}ث إلى " +
+                        "${cue.endMs / 1000.0}ث", Icons.Default.Timeline)
+                    MetaChip("المدة " +
+                        "${(cue.endMs - cue.startMs) / 1000.0}ث",
+                        Icons.Default.Speed)
+                    val cueScene = sceneIndexForCue(cue, project.scenes)
+                    if (cueScene != null) CrossLinkButton(
+                        Icons.Default.Timeline,
+                        "المشهد ${cueScene + 1}",
+                        onClick = { onOpenScene(cueScene) })
+                }
+                OutlinedTextField(cue.text, { value ->
+                    val updated = cues.toMutableList()
+                    updated[index] = cue.copy(text = value)
+                    onChange(project.copy(subtitlesSrt = formatSrt(updated)))
+                }, label = { Text("النص") }, modifier = Modifier.fillMaxWidth())
+                Row(Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = {
+                        applyCueOp(deepenCoreSplitCueAt(cues, index))
+                    }, modifier = Modifier.heightIn(min = 48.dp)) {
+                        Icon(Icons.Default.ContentCut,
+                            contentDescription = "تقسيم السطر")
+                        Spacer(Modifier.width(4.dp)); Text("تقسيم")
+                    }
+                    OutlinedButton(onClick = {
+                        applyCueOp(deepenCoreMergeCueAt(cues, index))
+                    }, enabled = index < cues.lastIndex,
+                        modifier = Modifier.heightIn(min = 48.dp)) {
+                        Text("دمج مع التالي")
+                    }
+                    OutlinedButton(onClick = {
+                        applyCueOp(deepenCoreShiftCuesFrom(
+                            cues, index, -500))
+                    }, modifier = Modifier.heightIn(min = 48.dp)) {
+                        Text("إزاحة من هنا −٠٫٥ث")
+                    }
+                    OutlinedButton(onClick = {
+                        applyCueOp(deepenCoreShiftCuesFrom(
+                            cues, index, 500))
+                    }, modifier = Modifier.heightIn(min = 48.dp)) {
+                        Text("إزاحة من هنا +٠٫٥ث")
+                    }
+                }
+            }
+        }
+    }
+    pendingCueDelete?.let { cueIndex ->
+        AlertDialog(
+            onDismissRequest = { pendingCueDelete = null },
+            icon = { Icon(Icons.Default.Warning,
+                contentDescription = "تأكيد حذف سطر الترجمة") },
+            title = { StudioDialogTitle(Icons.Default.Warning, "حذف سطر الترجمة؟") },
+            text = { Text("سيُحذف السطر ${cueIndex + 1} من الترجمة.") },
+            confirmButton = { TextButton(onClick = {
+                onChange(project.copy(subtitlesSrt = formatSrt(
+                    cues.filterIndexed { i, _ -> i != cueIndex })))
+                pendingCueDelete = null },
+                modifier = Modifier.heightIn(min = 48.dp)) { Text("حذف") } },
+            dismissButton = { TextButton(onClick = { pendingCueDelete = null },
+                modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(tr("إلغاء", "Cancel")) } })
+    }
+    SubHeader(Icons.Default.Subtitles, "أسلوب الترجمة والحرق")
+    Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp),
+        border = BorderStroke(1.dp, StudioGold.copy(alpha = 0.55f)),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer)) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 64.dp)
+            .clickable {
+                onChange(project.copy(
+                    subtitleBurnIn = !project.subtitleBurnIn)) }
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Icon(Icons.Default.Subtitles,
+                contentDescription = "حرق الترجمة",
+                tint = MaterialTheme.colorScheme.onPrimaryContainer)
+            Column(Modifier.weight(1f)) {
+                Text("حرق الترجمة داخل الفيديو",
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer)
+                Text(if (project.subtitleBurnIn)
+                        "مفعّل: ستظهر الأسطر داخل الفيديو المُصدَّر"
+                    else "غير مفعّل: لن تظهر الترجمة في الفيديو",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer)
+            }
+            Switch(checked = project.subtitleBurnIn,
+                onCheckedChange = {
+                    onChange(project.copy(subtitleBurnIn = it)) })
+        }
+    }
+    Text("إعدادات أسلوب جاهزة",
+        style = MaterialTheme.typography.bodySmall,
+        fontWeight = FontWeight.SemiBold)
+    Row(Modifier.horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        listOf("hormozi" to "هورموزي (كبير أصفر)",
+            "documentary" to "وثائقي (أبيض)",
+            "cinematic" to "سينمائي (سماوي)").forEach { (preset, label) ->
+            OutlinedButton(onClick = {
+                onChange(applySubtitleStylePreset(project, preset))
+                onNotice("طُبّق أسلوب الترجمة: $label")
+            }, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(label)
+            }
+        }
+    }
+    ChoiceRow("موضع الترجمة على الشاشة",
+        listOf("bottom" to "أسفل", "center" to "وسط", "top" to "أعلى"),
+        project.subtitlePosition) {
+            onChange(project.copy(subtitlePosition = it)) }
+    ChoiceRow("لون الترجمة",
+        listOf("white" to "أبيض", "yellow" to "أصفر", "cyan" to "سماوي"),
+        project.subtitleColor) { onChange(project.copy(subtitleColor = it)) }
+    Text("حجم الترجمة: ${(project.subtitleScale * 100).toInt()}٪",
+        style = MaterialTheme.typography.bodySmall)
+    GoldSlider(value = project.subtitleScale,
+        onValueChange = { onChange(project.copy(subtitleScale = it)) },
+        valueRange = 0.5f..2f, modifier = Modifier.fillMaxWidth())
+    Row(verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+            .clickable {
+                onChange(project.copy(
+                    subtitleBackground = !project.subtitleBackground)) }) {
+        Text("خلفية داكنة خلف النص", Modifier.weight(1f),
+            style = MaterialTheme.typography.bodySmall)
+        Switch(checked = project.subtitleBackground,
+            onCheckedChange = {
+                onChange(project.copy(subtitleBackground = it)) })
+    }
+    // 2.1 style preview: chosen colour/size/background over a gradient
+    // sample frame in the project ratio (sample text when no cues yet).
+    val previewCueText = cues.firstOrNull()?.text
+        ?: "نص ترجمة تجريبي — هكذا سيظهر داخل الفيديو"
+    val previewVertical = project.platform.contains("9:16")
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        CinemaArchFrame(Modifier.fillMaxWidth(
+                if (previewVertical) 0.55f else 1f)
+            .aspectRatio(if (previewVertical) 9f / 16f else 16f / 9f)) {
+          // 4.3: preview over a real scene frame when one exists.
+          project.scenes.firstOrNull {
+              it.imageUri.isNotBlank() || it.videoUri.isNotBlank() }
+              ?.let { StoryboardSceneImage(it, Modifier.fillMaxSize()) }
+          Box(Modifier.fillMaxSize().padding(16.dp),
+            contentAlignment = when (project.subtitlePosition) {
+                "top" -> Alignment.TopCenter
+                "center" -> Alignment.Center
+                else -> Alignment.BottomCenter
+            }) {
+            Text(previewCueText,
+                color = when (project.subtitleColor) {
+                    "yellow" -> Color.Yellow
+                    "cyan" -> Color.Cyan
+                    else -> Color.White
+                },
+                fontSize = (18f * project.subtitleScale).sp,
+                lineHeight = (24f * project.subtitleScale).sp,
+                fontWeight = FontWeight.Bold,
+                maxLines = 3, overflow = TextOverflow.Ellipsis,
+                modifier = if (project.subtitleBackground)
+                    Modifier.clip(RoundedCornerShape(8.dp))
+                        .background(Color.Black.copy(alpha = 0.65f))
+                        .padding(horizontal = 10.dp, vertical = 5.dp)
+                else Modifier.padding(horizontal = 10.dp, vertical = 5.dp))
+          }
+        }
+    }
+    Text("معاينة شكل الترجمة داخل إطار سينما مقوّس" +
+        if (cues.isNotEmpty()) " (أول سطر فعلي)." else " (نص تجريبي).",
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+
+@Composable
+fun SceneCard(
+    index: Int, scene: Scene, project: VideoProject, selected: Boolean,
+    canMoveUp: Boolean, canMoveDown: Boolean,
+    onMove: (Int) -> Unit, onChange: (Scene) -> Unit,
+    onSplit: () -> Unit, onDuplicate: () -> Unit, onDelete: () -> Unit,
+    onApplyMotionToAll: () -> Unit = {},
+    onApplyMotionToFollowing: () -> Unit = {},
+    onApplyFilterToAll: () -> Unit = {},
+    onCopySettingsToAll: () -> Unit = {},
+    // 2.2 cross-links + hoisted expansion (survives section switches)
+    startSec: Int = 0,
+    cueCount: Int = 0,
+    expanded: Boolean = false,
+    onExpandedChange: (Boolean) -> Unit = {},
+    onOpenSubtitles: () -> Unit = {},
+    onInsertAfter: () -> Unit = {},
+    // 5.6 DeepCore: merge with next scene (preview + confirm in card).
+    onMergeNext: () -> Unit = {},
+    // 3.7: project-level changes (generation history logging)
+    onProjectChange: (VideoProject) -> Unit = {}
+) {
+    var confirmDelete by remember(scene.id) { mutableStateOf(false) }
+    var confirmMerge by remember(scene.id) { mutableStateOf(false) }
+    var panelMessage by remember(scene.id) { mutableStateOf("") }
+    LaunchedEffect(selected) { if (selected) onExpandedChange(true) }
+    val context = LocalContext.current
+    val imagePicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            runCatching { context.contentResolver.takePersistableUriPermission(
+                uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+            onChange(sceneAfterMediaAttached(scene, "image", uri.toString()))
+        }
+    }
+    val videoPicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            runCatching { context.contentResolver.takePersistableUriPermission(
+                uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+            val attached = sceneAfterMediaAttached(
+                scene, "video", uri.toString())
+            onProjectChange(logGenImported(
+                project.copy(scenes = project.scenes.map {
+                    if (it.id == attached.id) attached else it }),
+                listOf(scene.id)))
+        }
+    }
+    GlassCard(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp),
+        highlighted = selected) {
+        Column(Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            SprocketRow(holeColor = StudioGold.copy(
+                alpha = if (selected) 0.85f else 0.35f))
+            sceneLabelColorArgb(scene.colorLabel)?.let { argb ->
+                Box(Modifier.fillMaxWidth().height(6.dp)
+                    .clip(RoundedCornerShape(50))
+                    .background(Color(argb)))
+            }
+            Row(verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Box(Modifier.size(34.dp).clip(CircleShape)
+                    .background(goldBrush()),
+                    contentAlignment = Alignment.Center) {
+                    Text("$index", fontWeight = FontWeight.Bold,
+                        color = StudioPalette.tokens.onGradient,
+                        style = MaterialTheme.typography.labelMedium)
+                }
+                SceneThumbnail(scene)
+                Column(Modifier.weight(1f)) {
+                    Text(scene.title.ifBlank { "المشهد $index" } +
+                        if (selected) " • محدد" else "",
+                        fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Row(Modifier.horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        MetaChip("${scene.duration} ثوانٍ",
+                            Icons.Default.Speed)
+                        MetaChip(motionLabel38(scene.motion),
+                            Icons.Default.AutoAwesome)
+                        if (scene.motionParallax > 0.01f)
+                            MetaChip("بارالاكس", Icons.Default.Timeline)
+                        if (scene.imageUri.isNotBlank() ||
+                            scene.videoUri.isNotBlank())
+                            MetaChip("وسائط جاهزة", Icons.Default.CheckCircle)
+                        else MetaChip("بلا وسائط", Icons.Default.Warning)
+                        MetaChip("يبدأ ${formatDuration(startSec)}",
+                            Icons.Default.Timeline)
+                        if (cueCount > 0)
+                            MetaChip("$cueCount سطر ترجمة",
+                                Icons.Default.Subtitles)
+                        MetaChip(genStateLabel(effectiveGenState(scene)),
+                            Icons.Default.AutoAwesome)
+                        ClipQualityBadge(scene)
+                        if (scene.locked)
+                            MetaChip("مقفل", Icons.Default.Lock)
+                        if (scene.notes.isNotBlank())
+                            MetaChip("فيه ملاحظات", Icons.Default.Info)
+                    }
+                }
+                IconButton(onClick = { onExpandedChange(!expanded) },
+                    modifier = Modifier.size(48.dp)) {
+                    Icon(if (expanded) Icons.Default.ExpandLess
+                        else Icons.Default.ExpandMore,
+                        contentDescription = if (expanded) "طيّ المشهد" else "فتح المشهد")
+                }
+                IconButton(onClick = {
+                        onChange(scene.copy(locked = !scene.locked)) },
+                    modifier = Modifier.size(48.dp)) {
+                    Icon(if (scene.locked) Icons.Default.Lock
+                        else Icons.Default.LockOpen,
+                        contentDescription = if (scene.locked)
+                            "فتح قفل المشهد" else "قفل المشهد",
+                        tint = if (scene.locked)
+                            MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme
+                                .onSurfaceVariant)
+                }
+                IconButton(onClick = { confirmDelete = true },
+                    enabled = !scene.locked,
+                    modifier = Modifier.size(48.dp)) {
+                    Icon(Icons.Default.Delete, contentDescription = "حذف المشهد")
+                }
+            }
+            // 1.4 quick actions: attach media without expanding the card.
+            // 2.1: move up/down live here too, keeping the header scannable.
+            Row(Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = { onMove(-1) },
+                    enabled = canMoveUp && !scene.locked,
+                    modifier = Modifier.size(48.dp)) {
+                    Icon(Icons.Default.KeyboardArrowUp,
+                        contentDescription = "تحريك للأعلى")
+                }
+                IconButton(onClick = { onMove(1) },
+                    enabled = canMoveDown && !scene.locked,
+                    modifier = Modifier.size(48.dp)) {
+                    Icon(Icons.Default.KeyboardArrowDown,
+                        contentDescription = "تحريك للأسفل")
+                }
+                OutlinedButton(onClick = { imagePicker.safeLaunch(arrayOf("image/*")) },
+                    modifier = Modifier.heightIn(min = 48.dp)) {
+                    Icon(Icons.Default.AddPhotoAlternate,
+                        contentDescription = "إرفاق صورة سريعًا")
+                    Spacer(Modifier.width(4.dp))
+                    Text(if (scene.imageUri.isBlank()) "صورة" else "تغيير الصورة")
+                }
+                OutlinedButton(onClick = { videoPicker.safeLaunch(arrayOf("video/*")) },
+                    modifier = Modifier.heightIn(min = 48.dp)) {
+                    Icon(Icons.Default.VideoLibrary,
+                        contentDescription = "إرفاق فيديو سريعًا")
+                    Spacer(Modifier.width(4.dp))
+                    Text(if (scene.videoUri.isBlank()) "فيديو" else "تغيير الفيديو")
+                }
+                CrossLinkButton(Icons.Default.Subtitles,
+                    "الترجمة عند ${formatDuration(startSec)}",
+                    onClick = onOpenSubtitles)
+            }
+            if (confirmDelete) AlertDialog(
+                onDismissRequest = { confirmDelete = false },
+                icon = { Icon(Icons.Default.Warning,
+                    contentDescription = "تأكيد حذف المشهد") },
+                title = { StudioDialogTitle(Icons.Default.Warning, "حذف المشهد؟") },
+                text = { Text("سيُحذف «${scene.title}» من المشروع، " +
+                    "ويمكن التراجع فورًا من شريط الإشعار.") },
+                confirmButton = { TextButton(onClick = {
+                    confirmDelete = false; onDelete() },
+                    modifier = Modifier.heightIn(min = 48.dp)) { Text("حذف") } },
+                dismissButton = { TextButton(onClick = { confirmDelete = false },
+                    modifier = Modifier.heightIn(min = 48.dp)) { Text("إلغاء") } })
+            if (expanded) {
+                SubHeader(Icons.Default.Tune, "بيانات المشهد ومدته")
+                OutlinedTextField(scene.title, { onChange(scene.copy(title = it)) },
+                    label = { Text("عنوان المشهد") }, modifier = Modifier.fillMaxWidth())
+                Row(verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    IconButton(onClick = { onChange(scene.copy(
+                        duration = (scene.duration - 1).coerceAtLeast(1))) },
+                        enabled = !scene.locked,
+                        modifier = Modifier.size(48.dp)) {
+                        Icon(Icons.Default.Remove, contentDescription = "إنقاص المدة")
+                    }
+                    OutlinedTextField(scene.duration.toString(), {
+                        onChange(scene.copy(
+                            duration = it.toIntOrNull()?.coerceIn(1, 600)
+                                ?: scene.duration))
+                    }, label = { Text("المدة بالثواني") },
+                        enabled = !scene.locked,
+                        modifier = Modifier.weight(1f), singleLine = true)
+                    IconButton(onClick = { onChange(scene.copy(
+                        duration = (scene.duration + 1).coerceAtMost(600))) },
+                        enabled = !scene.locked,
+                        modifier = Modifier.size(48.dp)) {
+                        Icon(Icons.Default.Add, contentDescription = "زيادة المدة")
+                    }
+                }
+                Row(Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = onSplit,
+                        enabled = scene.duration >= 2,
+                        modifier = Modifier.heightIn(min = 48.dp)) {
+                        Icon(Icons.Default.ContentCut, contentDescription = "تقسيم المشهد")
+                        Spacer(Modifier.width(6.dp)); Text("تقسيم المشهد")
+                    }
+                    OutlinedButton(onClick = onDuplicate,
+                        modifier = Modifier.heightIn(min = 48.dp)) {
+                        Icon(Icons.Default.ContentCopy, contentDescription = "تكرار المشهد")
+                        Spacer(Modifier.width(6.dp)); Text("تكرار المشهد")
+                    }
+                    OutlinedButton(onClick = onInsertAfter,
+                        modifier = Modifier.heightIn(min = 48.dp)) {
+                        Icon(Icons.Default.Add,
+                            contentDescription = "إدراج مشهد بعد هذا")
+                        Spacer(Modifier.width(6.dp))
+                        Text("إدراج بعده")
+                    }
+                    // 5.6 DeepCore merge-with-next (locked-safe).
+                    val mergePreview = deepenCoreMergePreview(
+                        project.scenes, index - 1)
+                    OutlinedButton(onClick = { confirmMerge = true },
+                        enabled = mergePreview.valid && !scene.locked &&
+                            project.scenes.getOrNull(index)?.locked != true,
+                        modifier = Modifier.heightIn(min = 48.dp)) {
+                        Icon(Icons.Default.Merge,
+                            contentDescription = "دمج مع المشهد التالي")
+                        Spacer(Modifier.width(6.dp))
+                        Text("دمج مع التالي")
+                    }
+                }
+                if (confirmMerge) {
+                    val preview = deepenCoreMergePreview(
+                        project.scenes, index - 1)
+                    AlertDialog(
+                        onDismissRequest = { confirmMerge = false },
+                        title = { Text("دمج المشهدين؟") },
+                        text = { Text(
+                            "سيُدمج «${preview.title}» مع المشهد التالي " +
+                            "بمدة ${preview.newDurationSec} ثانية" +
+                            (if (preview.lostSec > 0)
+                                " (يُفقد ${preview.lostSec} ثانية فوق سقف 600)"
+                             else "") +
+                            ". البرومبتات والوسائط والملاحظات تُحفظ، " +
+                            "والتراجع متاح بعد الدمج.") },
+                        confirmButton = { Button(onClick = {
+                            confirmMerge = false
+                            onMergeNext()
+                        }, modifier = Modifier.heightIn(min = 48.dp)) {
+                            Text("دمج") } },
+                        dismissButton = { TextButton(
+                            onClick = { confirmMerge = false },
+                            modifier = Modifier.heightIn(min = 48.dp)) {
+                            Text("إلغاء") } })
+                }
+                ChoiceRow("لون تمييز المشهد",
+                    listOf("none" to "بلا لون", "gold" to "ذهبي",
+                        "green" to "أخضر", "blue" to "أزرق",
+                        "red" to "أحمر", "purple" to "بنفسجي"),
+                    scene.colorLabel) {
+                        onChange(scene.copy(colorLabel = it)) }
+                if (scene.locked) Text(
+                    "المشهد مقفل: لا حذف ولا تحريك ولا تغيير مدة " +
+                        "حتى تفتح القفل من أيقونة القفل أعلى البطاقة.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary)
+                SubHeader(Icons.Default.AutoAwesome, "البرومبتات والملاحظات")
+                OutlinedTextField(scene.imagePrompt,
+                    { onChange(scene.copy(imagePrompt = it)) },
+                    label = { Text("برومبت الصورة") },
+                    modifier = Modifier.fillMaxWidth(), minLines = 2)
+                OutlinedTextField(scene.videoPrompt,
+                    { onChange(scene.copy(videoPrompt = it)) },
+                    label = { Text("برومبت تحريك المشهد") },
+                    modifier = Modifier.fillMaxWidth(), minLines = 2)
+                OutlinedButton(onClick = {
+                    onChange(scene.copy(
+                        imagePrompt = buildImagePrompt(project, scene),
+                        videoPrompt = buildVideoPrompt(project, scene)))
+                }, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Icon(Icons.Default.AutoAwesome, contentDescription = "توليد برومبتات")
+                    Spacer(Modifier.width(6.dp)); Text("توليد برومبتات محليًا")
+                }
+                // 5.2 deepening pack: copy-ready prompt for this scene.
+                OutlinedButton(onClick = {
+                    val clipboard = context.getSystemService(
+                        ClipboardManager::class.java)
+                    clipboard?.setPrimaryClip(ClipData.newPlainText(
+                        "برومبت المشهد $index",
+                        deepenScenePromptCopy(scene, index - 1,
+                            project.styleLock)))
+                    panelMessage = "نُسخ برومبت المشهد $index جاهزًا للتوليد الخارجي"
+                }, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Icon(Icons.Default.ContentPaste,
+                        contentDescription = "نسخ برومبت المشهد")
+                    Spacer(Modifier.width(6.dp))
+                    Text("نسخ برومبت هذا المشهد")
+                }
+                if (panelMessage.isNotBlank()) Text(panelMessage,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary)
+                OutlinedTextField(scene.notes, { onChange(scene.copy(notes = it)) },
+                    label = { Text("ملاحظات الإنتاج") },
+                    modifier = Modifier.fillMaxWidth(), minLines = 2)
+                SubHeader(Icons.Default.Timeline, "الحركة المحلية والانتقال")
+                MotionRecipePanel38(scene, onChange,
+                    onApplyToAll = onApplyMotionToAll,
+                    onApplyToFollowing = onApplyMotionToFollowing)
+                ChoiceRow("الانتقال إلى هذا المشهد",
+                    listOf("cut" to "قطع", "fade" to "تلاشي أسود"),
+                    scene.transition) { onChange(scene.copy(transition = it)) }
+                SubHeader(Icons.Default.Tune, "فلاتر المشهد")
+                Text("سطوع ${(scene.brightness * 100).toInt()} • " +
+                    "تباين ${(scene.contrast * 100).toInt()}٪ • " +
+                    "تشبع ${(scene.saturation * 100).toInt()}٪",
+                    style = MaterialTheme.typography.bodySmall)
+                GoldSlider(value = scene.brightness,
+                    onValueChange = { onChange(scene.copy(brightness = it)) },
+                    valueRange = -0.5f..0.5f, modifier = Modifier.fillMaxWidth())
+                GoldSlider(value = scene.contrast,
+                    onValueChange = { onChange(scene.copy(contrast = it)) },
+                    valueRange = 0.5f..1.5f, modifier = Modifier.fillMaxWidth())
+                GoldSlider(value = scene.saturation,
+                    onValueChange = { onChange(scene.copy(saturation = it)) },
+                    valueRange = 0f..2f, modifier = Modifier.fillMaxWidth())
+                if (sceneHasFilter(scene)) {
+                    TextButton(onClick = {
+                        onChange(scene.copy(brightness = 0f, contrast = 1f,
+                            saturation = 1f))
+                    }, modifier = Modifier.heightIn(min = 48.dp)) {
+                        Icon(Icons.Default.RestartAlt, contentDescription = "إعادة الفلاتر")
+                        Spacer(Modifier.width(6.dp))
+                        Text("إعادة الفلاتر للوضع الطبيعي")
+                    }
+                }
+                Row(Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf("warm" to "دافئ", "cold" to "بارد",
+                        "cinematic" to "سينمائي",
+                        "bw" to "أبيض وأسود").forEach { (preset, label) ->
+                        OutlinedButton(onClick = {
+                            onChange(applyFilterPresetToScene(
+                                scene, preset))
+                        }, modifier = Modifier.heightIn(min = 48.dp)) {
+                            Text("فلتر $label")
+                        }
+                    }
+                }
+                Row(Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = onApplyFilterToAll,
+                        modifier = Modifier.heightIn(min = 48.dp)) {
+                        Icon(Icons.Default.Tune,
+                            contentDescription = "تطبيق الفلاتر على الكل")
+                        Spacer(Modifier.width(4.dp)); Text("الفلاتر على الكل")
+                    }
+                    OutlinedButton(onClick = onCopySettingsToAll,
+                        modifier = Modifier.heightIn(min = 48.dp)) {
+                        Icon(Icons.Default.ContentCopy,
+                            contentDescription = "نسخ إعدادات المشهد للكل")
+                        Spacer(Modifier.width(4.dp)); Text("نسخ الإعدادات للكل")
+                    }
+                }
+                SubHeader(Icons.Default.FolderOpen, "الوسائط المرتبطة")
+                Row(Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = { imagePicker.safeLaunch(arrayOf("image/*")) },
+                        modifier = Modifier.heightIn(min = 48.dp)) {
+                        Icon(Icons.Default.AddPhotoAlternate,
+                            contentDescription = "إرفاق صورة")
+                        Spacer(Modifier.width(6.dp))
+                        Text(if (scene.imageUri.isBlank()) "إرفاق صورة" else "تغيير الصورة")
+                    }
+                    OutlinedButton(onClick = { videoPicker.safeLaunch(arrayOf("video/*")) },
+                        modifier = Modifier.heightIn(min = 48.dp)) {
+                        Icon(Icons.Default.VideoLibrary,
+                            contentDescription = "إرفاق فيديو")
+                        Spacer(Modifier.width(6.dp))
+                        Text(if (scene.videoUri.isBlank()) "إرفاق فيديو" else "تغيير الفيديو")
+                    }
+                }
+                if (scene.imageUri.isNotBlank()) Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Icon(Icons.Default.CheckCircle, contentDescription = "الصورة مرفقة",
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(18.dp))
+                    Text("الصورة مرفقة", color = MaterialTheme.colorScheme.primary)
+                }
+                if (scene.videoUri.isNotBlank()) Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Icon(Icons.Default.CheckCircle, contentDescription = "الفيديو مرفق",
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(18.dp))
+                    Text("الفيديو مرفق", color = MaterialTheme.colorScheme.primary)
+                }
+                if (scene.imageUri.isNotBlank() && scene.videoUri.isNotBlank()) {
+                    Text("المشهد فيه صورة وفيديو؛ اختر ما يُستخدم في التصدير:",
+                        style = MaterialTheme.typography.bodySmall)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilterChip(selected = scene.preferredMedia == "video",
+                            onClick = { onChange(scene.copy(preferredMedia = "video")) },
+                            label = { Text("استخدام الفيديو") },
+                            modifier = Modifier.heightIn(min = 48.dp),
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = StudioGoldBright,
+                                selectedLabelColor = StudioCharcoal))
+                        FilterChip(selected = scene.preferredMedia == "image",
+                            onClick = { onChange(scene.copy(preferredMedia = "image")) },
+                            label = { Text("استخدام الصورة") },
+                            modifier = Modifier.heightIn(min = 48.dp),
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = StudioGoldBright,
+                                selectedLabelColor = StudioCharcoal))
+                    }
+                }
+                // 2.0 real scene editing: trim, scene audio, focus point.
+                SubHeader(Icons.Default.LibraryMusic,
+                    "صوت المشهد والتركيز والحالة")
+                if (scene.videoUri.isNotBlank()) {
+                    Text("قصّ الفيديو: يبدأ من " +
+                        "${"%.1f".format(scene.trimStartSec)}ث ويستمر " +
+                        "${scene.duration}ث",
+                        style = MaterialTheme.typography.bodySmall)
+                    GoldSlider(value = scene.trimStartSec,
+                        onValueChange = {
+                            onChange(scene.copy(trimStartSec = it)) },
+                        valueRange = 0f..60f, modifier = Modifier.fillMaxWidth())
+                    Row(verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth()
+                            .heightIn(min = 48.dp).clickable {
+                                onChange(scene.copy(
+                                    muteVideoAudio = !scene.muteVideoAudio)) }) {
+                        Checkbox(checked = scene.muteVideoAudio,
+                            onCheckedChange = {
+                                onChange(scene.copy(muteVideoAudio = it)) })
+                        Text("كتم صوت مقطع الفيديو", Modifier.weight(1f),
+                            style = MaterialTheme.typography.bodySmall)
+                    }
+                    if (!scene.muteVideoAudio) {
+                        Text("مستوى صوت المقطع: " +
+                            "${(scene.videoVolume * 100).toInt()}٪",
+                            style = MaterialTheme.typography.bodySmall)
+                        GoldSlider(value = scene.videoVolume,
+                            onValueChange = {
+                                onChange(scene.copy(videoVolume = it)) },
+                            valueRange = 0f..1f,
+                            modifier = Modifier.fillMaxWidth())
+                    }
+                }
+                if (scene.imageUri.isNotBlank()) {
+                    Text("نقطة تركيز الصورة (تبقى داخل الإطار عند القصّ): " +
+                        "أفقي ${(scene.focusX * 100).toInt()}٪ • " +
+                        "عمودي ${(scene.focusY * 100).toInt()}٪",
+                        style = MaterialTheme.typography.bodySmall)
+                    GoldSlider(value = scene.focusX,
+                        onValueChange = { onChange(scene.copy(focusX = it)) },
+                        valueRange = 0f..1f, modifier = Modifier.fillMaxWidth())
+                    GoldSlider(value = scene.focusY,
+                        onValueChange = { onChange(scene.copy(focusY = it)) },
+                        valueRange = 0f..1f, modifier = Modifier.fillMaxWidth())
+                    if (scene.focusX != 0.5f || scene.focusY != 0.5f)
+                        TextButton(onClick = {
+                            onChange(scene.copy(focusX = 0.5f, focusY = 0.5f))
+                        }, modifier = Modifier.heightIn(min = 48.dp)) {
+                            Text("إعادة التركيز للوسط") }
+                }
+                GenerationScenePanel(project, scene, onChange,
+                    onProjectChange = onProjectChange,
+                    onMessage = { panelMessage = it })
+                ClipQualityPanel(project, scene, onChange,
+                    onProjectChange = onProjectChange,
+                    onMessage = { panelMessage = it })
+                GenerationHistoryScenePanel(project, scene,
+                    onProjectChange = onProjectChange,
+                    onMessage = { panelMessage = it })
+                SceneReferencesPanel(scene, onChange,
+                    onMessage = { panelMessage = it })
+                if (panelMessage.isNotBlank()) Text(panelMessage,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error)
+            }
+        }
+    }
+}
+
+
+// ---------------------------------------------------------------------------
+// 2.0 real local services: media info, MediaStore, share, preflight, probe
+// ---------------------------------------------------------------------------
+
+fun uriDisplayName(context: Context, uriString: String): String {
+    if (uriString.isBlank()) return ""
+    val uri = Uri.parse(uriString)
+    val queried = runCatching {
+        context.contentResolver.query(uri,
+            arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+            if (c.moveToFirst()) c.getString(0) else null
+        }
+    }.getOrNull()
+    return queried ?: uri.lastPathSegment ?: uriString
+}
+
+fun uriSizeBytes(context: Context, uriString: String): Long {
+    if (uriString.isBlank()) return -1
+    val uri = Uri.parse(uriString)
+    val queried = runCatching {
+        context.contentResolver.query(uri,
+            arrayOf(OpenableColumns.SIZE), null, null, null)?.use { c ->
+            if (c.moveToFirst() && !c.isNull(0)) c.getLong(0) else -1L
+        }
+    }.getOrNull() ?: -1L
+    if (queried >= 0) return queried
+    return runCatching {
+        DocumentFile.fromSingleUri(context, uri)?.length() ?: -1L
+    }.getOrDefault(-1L)
+}
+
+data class MediaBinEntry(
+    val kind: String, val label: String, val uriString: String,
+    val sceneId: String? = null,
+    // 4.3: reference entries carry their exact target so re-link/unlink
+    // can never fall through to the watermark.
+    val refRole: String = "", val refIndex: Int = -1
+)
+
+/** 4.3 pure re-link: every bin kind writes only its own field. */
+fun relinkMediaEntry(project: VideoProject, entry: MediaBinEntry,
+                     newUri: String): VideoProject = when (entry.kind) {
+    "image" -> project.copy(scenes = project.scenes.map {
+        if (it.id == entry.sceneId) it.copy(imageUri = newUri) else it })
+    "video" -> project.copy(scenes = project.scenes.map {
+        if (it.id == entry.sceneId) it.copy(videoUri = newUri) else it })
+    "narration" -> project.copy(narrationAudioUri = newUri)
+    "music" -> project.copy(musicAudioUri = newUri)
+    "watermark" -> project.copy(watermarkUri = newUri)
+    "reference" -> if (entry.sceneId != null)
+        project.copy(scenes = project.scenes.map {
+            if (it.id == entry.sceneId)
+                sceneWithReference(it, entry.refRole, newUri) else it })
+        else {
+            val refs = characterReferenceUris(project).toMutableList()
+            if (entry.refIndex in refs.indices) refs[entry.refIndex] = newUri
+            project.copy(characterRefUrisJson = uriListToJson(refs))
+        }
+    else -> project
+}
+
+/** 4.3 pure unlink: clears only the entry's own field. */
+fun unlinkMediaEntry(project: VideoProject,
+                     entry: MediaBinEntry): VideoProject =
+    if (entry.kind == "reference" && entry.sceneId == null)
+        projectWithoutCharacterReference(project, entry.uriString)
+    else relinkMediaEntry(project, entry, "")
+
+fun mediaBinEntries(project: VideoProject): List<MediaBinEntry> {
+    val entries = mutableListOf<MediaBinEntry>()
+    project.scenes.forEachIndexed { index, scene ->
+        if (scene.imageUri.isNotBlank()) entries += MediaBinEntry(
+            "image", "مشهد ${index + 1} — صورة", scene.imageUri, scene.id)
+        if (scene.videoUri.isNotBlank()) entries += MediaBinEntry(
+            "video", "مشهد ${index + 1} — فيديو — مصدر: " +
+                scene.genPlatform.ifBlank { "مستورد" } +
+                "/حالة: " + genStateLabel(effectiveGenState(scene)) +
+                " — جودة: " + clipQualityLabel(sceneQualityVerdict(scene)),
+            scene.videoUri, scene.id)
+    }
+    if (project.narrationAudioUri.isNotBlank()) entries += MediaBinEntry(
+        "narration", "التعليق الصوتي", project.narrationAudioUri)
+    if (project.musicAudioUri.isNotBlank()) entries += MediaBinEntry(
+        "music", "الموسيقى", project.musicAudioUri)
+    if (project.watermarkUri.isNotBlank()) entries += MediaBinEntry(
+        "watermark", "الشعار", project.watermarkUri)
+    characterReferenceUris(project).forEachIndexed { i, uri ->
+        entries += MediaBinEntry("reference",
+            "مرجع شخصية ${i + 1} — مصدر: مرجعي/حالة: " +
+                if (project.scenes.any { it.needsCharacter })
+                    "مطلوب لمشاهد شخصية" else "محفوظ",
+            uri, refRole = "character", refIndex = i)
+    }
+    project.scenes.forEachIndexed { index, scene ->
+        listOf("character" to scene.refCharacterUri,
+            "place" to scene.refPlaceUri,
+            "style" to scene.refStyleUri).forEach { (role, uri) ->
+            if (uri.isNotBlank()) entries += MediaBinEntry("reference",
+                "مشهد ${index + 1} — مرجع ${referenceRoleLabel(role)}" +
+                    " — مصدر: مرجعي/حالة: " +
+                    genStateLabel(effectiveGenState(scene)),
+                uri, scene.id, refRole = role)
+        }
+    }
+    return entries
+}
+
+/** Save a copy into Movies/ArabicVideoStudio via MediaStore (Android 10+,
+ *  no permission needed for own media). Returns the content Uri or null. */
+fun saveToMediaStore(context: Context, source: File, displayName: String): Uri? {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return null
+    return runCatching {
+        val values = ContentValues().apply {
+            put(MediaStore.Video.Media.DISPLAY_NAME, displayName)
+            put(MediaStore.Video.Media.MIME_TYPE, "video/mp4")
+            put(MediaStore.Video.Media.RELATIVE_PATH,
+                Environment.DIRECTORY_MOVIES + "/ArabicVideoStudio")
+            put(MediaStore.Video.Media.IS_PENDING, 1)
+        }
+        val resolver = context.contentResolver
+        val uri = resolver.insert(
+            MediaStore.Video.Media.EXTERNAL_CONTENT_URI, values) ?: return null
+        try {
+            resolver.openOutputStream(uri)?.use { output ->
+                source.inputStream().use { it.copyTo(output) }
+            } ?: error("no output stream")
+            values.clear()
+            values.put(MediaStore.Video.Media.IS_PENDING, 0)
+            resolver.update(uri, values, null, null)
+            uri
+        } catch (e: Exception) {
+            runCatching { resolver.delete(uri, null, null) }
+            throw e
+        }
+    }.getOrNull()
+}
+
+/**
+ * 2.3 cover image: save the first scene image (downsampled to ~1080px)
+ * as a JPEG in Pictures/ArabicVideoStudio via MediaStore (Android 10+).
+ * Honestly a cover from the first scene, not a video frame snapshot.
+ */
+fun saveCoverImage(context: Context, project: VideoProject): Boolean {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return false
+    val uriString = project.scenes.firstOrNull {
+        it.imageUri.isNotBlank() }?.imageUri ?: return false
+    val bitmap = decodeDownsampled(context, uriString, 1080) ?: return false
+    return runCatching {
+        val values = ContentValues().apply {
+            put(MediaStore.Images.Media.DISPLAY_NAME,
+                exportFileName(project, project.filenameTemplate,
+                    SimpleDateFormat("yyyyMMdd", Locale.US)
+                        .format(Date())) + "_cover.jpg")
+            put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
+            put(MediaStore.Images.Media.RELATIVE_PATH,
+                Environment.DIRECTORY_PICTURES + "/ArabicVideoStudio")
+            put(MediaStore.Images.Media.IS_PENDING, 1)
+        }
+        val resolver = context.contentResolver
+        val uri = resolver.insert(
+            MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
+            ?: return false
+        try {
+            resolver.openOutputStream(uri)?.use { output ->
+                bitmap.compress(Bitmap.CompressFormat.JPEG, 90, output)
+            } ?: error("no output stream")
+            values.clear()
+            values.put(MediaStore.Images.Media.IS_PENDING, 0)
+            resolver.update(uri, values, null, null)
+            true
+        } catch (e: Exception) {
+            runCatching { resolver.delete(uri, null, null) }
+            throw e
+        }
+    }.getOrDefault(false)
+}
+
+fun shareVideoFile(context: Context, file: File, title: String): Boolean =
+    runCatching {
+        val uri = FileProvider.getUriForFile(
+            context, context.packageName + ".fileprovider", file)
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "video/mp4"
+            putExtra(Intent.EXTRA_STREAM, uri)
+            putExtra(Intent.EXTRA_TITLE, title)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        context.startActivity(Intent.createChooser(intent, "مشاركة الفيديو"))
+        true
+    }.getOrDefault(false)
+
+fun shareVideoUri(context: Context, uriString: String, title: String): Boolean =
+    runCatching {
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "video/mp4"
+            putExtra(Intent.EXTRA_STREAM, Uri.parse(uriString))
+            putExtra(Intent.EXTRA_TITLE, title)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        context.startActivity(Intent.createChooser(intent, "مشاركة الفيديو"))
+        true
+    }.getOrDefault(false)
+
+fun availableStorageBytes(context: Context): Long = runCatching {
+    StatFs(context.cacheDir.absolutePath).availableBytes
+}.getOrDefault(-1L)
+
+/** Preferred H.264 encoder for w×h (hardware first, 2.4), or null. */
+fun h264EncoderFor(width: Int, height: Int): String? =
+    preferredH264Encoder(width, height)?.let {
+        it.name + if (it.hardware) " (عتادي)" else " (برمجي)"
+    } ?: runCatching {
+        val format = MediaFormat.createVideoFormat(
+            MediaFormat.MIMETYPE_VIDEO_AVC, width, height)
+        MediaCodecList(MediaCodecList.REGULAR_CODECS)
+            .findEncoderForFormat(format)
+    }.getOrNull()
+
+data class ExportPreflight(
+    val estimatedBytes: Long, val availableBytes: Long,
+    val encoderName: String?, val adjustedProject: VideoProject,
+    val notes: List<String>
+)
+
+/** Real preflight: storage estimate vs free space + codec support with
+ *  automatic 1080p -> 720p fallback when the device encoder cannot do it. */
+fun preflightExport(context: Context, project: VideoProject): ExportPreflight {
+    val notes = mutableListOf<String>()
+    var adjusted = project
+    var (w, h) = outputSizeFor(project.platform, project.resolution)
+    var encoder = h264EncoderFor(w, h)
+    if (encoder == null && project.resolution == "1080") {
+        val (w720, h720) = outputSizeFor(project.platform, "720")
+        val encoder720 = h264EncoderFor(w720, h720)
+        if (encoder720 != null) {
+            adjusted = project.copy(resolution = "720")
+            w = w720; h = h720; encoder = encoder720
+            notes += "مرمّز الهاتف لا يدعم 1080p لهذه الأبعاد؛ " +
+                "خُفّض التصدير تلقائيًا إلى 720p."
+        }
+    }
+    if (encoder == null) notes +=
+        "تحذير: لم يُعثر على مرمّز H.264 يدعم $w×$h؛ قد يفشل التصدير."
+    val durationSec = project.scenes
+        .filter { it.imageUri.isNotBlank() || it.videoUri.isNotBlank() }
+        .sumOf { it.duration }.coerceAtLeast(1)
+    val estimated = estimateExportBytes(
+        durationSec, adjusted.bitrateMbps, w, h, adjusted.fps)
+    val available = availableStorageBytes(context)
+    if (available in 0 until (estimated * 12 / 10)) notes +=
+        "مساحة التخزين الحرة ${formatBytes(available)} أقل من الحاجة " +
+            "التقديرية ${formatBytes(estimated)}؛ حرّر مساحة أو اختر 720p."
+    return ExportPreflight(estimated, available, encoder, adjusted, notes)
+}
+
+/** Probe an actual exported MP4 and compare with expectations (real QC). */
+fun probeExportedFile(path: String, expectedDurationSec: Int,
+                      expectedWidth: Int, expectedHeight: Int): List<String> {
+    val file = File(path)
+    if (!file.exists()) return listOf("✗ الملف غير موجود على الهاتف")
+    val retriever = MediaMetadataRetriever()
+    return try {
+        retriever.setDataSource(path)
+        val duration = retriever.extractMetadata(
+            MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull()
+        val width = retriever.extractMetadata(
+            MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)?.toIntOrNull()
+        val height = retriever.extractMetadata(
+            MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)?.toIntOrNull()
+        val bitrate = retriever.extractMetadata(
+            MediaMetadataRetriever.METADATA_KEY_BITRATE)?.toIntOrNull()
+        listOf("حجم الملف: ${formatBytes(file.length())}") + probeVerdict(
+            expectedDurationSec, expectedWidth, expectedHeight,
+            duration, width, height, bitrate)
+    } catch (_: Exception) {
+        listOf("✗ تعذّرت قراءة بيانات الملف المُصدَّر")
+    } finally {
+        runCatching { retriever.release() }
+    }
+}
+
+class ExportHistoryStore(context: Context) {
+    private val prefs =
+        context.getSharedPreferences("studio_exports", Context.MODE_PRIVATE)
+    fun load(): List<ExportRecord> =
+        parseExportHistory(prefs.getString("history", "[]"))
+    fun add(record: ExportRecord, limit: Int = 50): List<ExportRecord> {
+        val next = (listOf(record) + load()).take(limit.coerceIn(5, 200))
+        prefs.edit().putString("history", serializeExportHistory(next)).apply()
+        return next
+    }
+    fun clear(): List<ExportRecord> {
+        prefs.edit().putString("history", "[]").apply()
+        return emptyList()
+    }
+    fun remove(record: ExportRecord): List<ExportRecord> {
+        val next = load().filterNot {
+            it.timestampMs == record.timestampMs && it.filePath == record.filePath }
+        prefs.edit().putString("history", serializeExportHistory(next)).apply()
+        return next
+    }
+}
+
+/** 2.0 crash safety: persist crash info + last open project so the next
+ *  launch can explain and recover instead of silently restarting. */
+object CrashRecovery {
+    @Volatile private var installed = false
+    fun crashFile(context: Context) = File(context.filesDir, "crash_recovery.txt")
+    fun install(context: Context) {
+        if (installed) return
+        installed = true
+        val previous = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, error ->
+            runCatching { StudioStabilityGuard.recordUncaughtCrash(context) }
+            runCatching {
+                val stamp = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US)
+                    .format(Date())
+                atomicWriteText(crashFile(context),
+                    "$stamp\n${error.javaClass.simpleName}: " +
+                        "${error.localizedMessage ?: ""}\n" +
+                        error.stackTrace.take(30)
+                            .joinToString("\n") { it.toString() })
+            }
+            previous?.uncaughtException(thread, error)
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Validation & QC (stage 10)
+// ---------------------------------------------------------------------------
+
+// 1.2: short-lived readability cache so validation + QC + export setup
+// open each media file once instead of once per check. 15 s TTL keeps
+// permission/file changes visible almost immediately.
+private object ReadabilityCache {
+    private val entries = HashMap<String, Pair<Boolean, Long>>()
+    @Synchronized fun get(uriString: String, nowMs: Long): Boolean? {
+        val entry = entries[uriString] ?: return null
+        return if (nowMs - entry.second < 15_000L) entry.first else null
+    }
+    @Synchronized fun put(uriString: String, readable: Boolean, nowMs: Long) {
+        if (entries.size > 256) entries.clear()
+        entries[uriString] = readable to nowMs
+    }
+}
+
+fun uriReadable(context: Context, uriString: String): Boolean {
+    if (uriString.isBlank()) return false
+    val now = System.currentTimeMillis()
+    ReadabilityCache.get(uriString, now)?.let { return it }
+    val readable = try {
+        context.contentResolver.openInputStream(Uri.parse(uriString))?.use { true } ?: false
+    } catch (_: Throwable) { false }
+    ReadabilityCache.put(uriString, readable, now)
+    return readable
+}
+
+// 1.2: media durations cached per URI (bounded), so timeline bars,
+// validation and QC share one MediaMetadataRetriever call per file.
+private object DurationCache {
+    private val entries = object : LinkedHashMap<String, Long?>(64, 0.75f, true) {
+        override fun removeEldestEntry(
+            eldest: MutableMap.MutableEntry<String, Long?>?): Boolean = size > 64
+    }
+    @Synchronized fun get(uriString: String): Pair<Boolean, Long?> =
+        entries.containsKey(uriString) to entries[uriString]
+    @Synchronized fun put(uriString: String, durationMs: Long?) {
+        entries[uriString] = durationMs
+    }
+}
+
+fun mediaDurationMs(context: Context, uriString: String): Long? {
+    if (uriString.isBlank()) return null
+    val (cached, cachedValue) = DurationCache.get(uriString)
+    if (cached) return cachedValue
+    val retriever = MediaMetadataRetriever()
+    val result = try {
+        retriever.setDataSource(context, Uri.parse(uriString))
+        retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)
+            ?.toLongOrNull()
+    } catch (_: Exception) {
+        null
+    } finally {
+        runCatching { retriever.release() }
+    }
+    DurationCache.put(uriString, result)
+    return result
+}
+
+fun sceneMediaChoice(context: Context, scene: Scene): String? {
+    val preferred = if (scene.preferredMedia == "image") "image" else "video"
+    val other = if (preferred == "video") "image" else "video"
+    fun uriOf(kind: String) = if (kind == "video") scene.videoUri else scene.imageUri
+    return when {
+        uriReadable(context, uriOf(preferred)) -> preferred
+        uriReadable(context, uriOf(other)) -> other
+        else -> null
+    }
+}
+
+data class ExportValidation(val blockers: List<String>, val warnings: List<String>)
+
+fun validateExport(context: Context, project: VideoProject): ExportValidation {
+    val blockers = mutableListOf<String>()
+    val warnings = mutableListOf<String>()
+    if (project.scenes.isEmpty()) {
+        blockers += "لا توجد مشاهد في المشروع؛ أضف مشهدًا واحدًا على الأقل."
+        return ExportValidation(blockers, warnings)
+    }
+    var usable = 0
+    var usableSeconds = 0
+    project.scenes.forEachIndexed { index, scene ->
+        val label = "المشهد ${index + 1} (${scene.title})"
+        if (scene.imageUri.isBlank() && scene.videoUri.isBlank()) {
+            warnings += "$label بلا صورة أو فيديو، وسيُتخطى في التصدير."
+        } else {
+            val choice = sceneMediaChoice(context, scene)
+            if (choice == null) {
+                warnings += "$label: تعذّرت قراءة الوسائط المرفقة " +
+                    "(ملف مفقود أو صلاحية منتهية)، وسيُتخطى."
+            } else {
+                usable++
+                usableSeconds += scene.duration
+                val preferred = if (scene.preferredMedia == "image") "image" else "video"
+                if (choice != preferred) {
+                    warnings += "$label: تعذّرت قراءة الوسيط المختار، " +
+                        "وسيُستخدم البديل المرفق بدلًا منه."
+                }
+                if (choice == "video") {
+                    val clipMs = mediaDurationMs(context, scene.videoUri)
+                    if (clipMs != null && clipMs < scene.duration * 1000L) {
+                        warnings += "$label: المقطع أقصر من مدة المشهد " +
+                            "(${clipMs / 1000}ث مقابل ${scene.duration}ث)."
+                    }
+                }
+            }
+        }
+    }
+    if (usable == 0) {
+        blockers += "لا يوجد أي مشهد بوسائط قابلة للقراءة؛ " +
+            "أرفق صورة أو فيديو صالحًا واحدًا على الأقل."
+    }
+    if (project.narrationAudioUri.isNotBlank() &&
+        !uriReadable(context, project.narrationAudioUri)) {
+        warnings += "تعذّرت قراءة ملف التعليق الصوتي، وسيُتخطى في التصدير."
+    }
+    if (project.musicAudioUri.isNotBlank() &&
+        !uriReadable(context, project.musicAudioUri)) {
+        warnings += "تعذّرت قراءة ملف الموسيقى، وسيُتخطى في التصدير."
+    }
+    val narrationMs = mediaDurationMs(context, project.narrationAudioUri)
+    if (narrationMs != null && usableSeconds > 0) {
+        val diffSec = kotlin.math.abs(narrationMs / 1000 - usableSeconds)
+        if (diffSec > 2) {
+            warnings += "مدة الراوي ${narrationMs / 1000}ث تختلف عن مدة المشاهد " +
+                "${usableSeconds}ث؛ سيُقصّ الأطول على مدة الفيديو."
+        }
+    }
+    val (cues, errors) = parseSrt(project.subtitlesSrt)
+    errors.forEach { warnings += "ترجمة: $it" }
+    if (project.subtitleBurnIn && cues.isEmpty()) {
+        warnings += "حرق الترجمة مفعّل لكن لا توجد أسطر ترجمة صالحة."
+    }
+    if (project.narrationAudioUri.isBlank() && project.musicAudioUri.isBlank()) {
+        warnings += "لا يوجد تعليق صوتي ولا موسيقى؛ سيخرج الفيديو صامتًا."
+    }
+    val missingRefs = scenesMissingCharacterReference(project)
+    if (missingRefs.isNotEmpty()) {
+        warnings += "مراجع: ${missingRefs.size} مشهد شخصية بلا صورة مرجعية " +
+            "(المشاهد ${missingRefs.joinToString("، ") { (it + 1).toString() }})؛ " +
+            "أرفق مرجع شخصية لثبات المظهر قبل التوليد."
+    }
+    scenesWithFailedQuality(project).forEach { index ->
+        val quality = sceneClipQuality(project.scenes[index])
+        warnings += "جودة مقطع: المشهد ${index + 1} " +
+            "(${project.scenes[index].title}) مقطعه ضعيف الجودة" +
+            (quality?.issues?.firstOrNull()?.let { " — $it" } ?: "") +
+            "؛ أعد توليده أو استبدله قبل الإنتاج."
+    }
+    val approved = approvedSceneCount(project.scenes)
+    if (approved < project.scenes.size) {
+        warnings += "توليد: ${generationProgressLabel(project.scenes)}؛ " +
+            "مشاهد غير معتمدة في لوحة التوليد قد تحتاج مراجعة قبل الإنتاج."
+    }
+    return ExportValidation(blockers, warnings)
+}
+
+fun buildQcReport(context: Context, project: VideoProject): String {
+    val validation = validateExport(context, project)
+    val (w, h) = outputSizeFor(project.platform, project.resolution)
+    val totalSec = project.scenes.sumOf { it.duration }
+    val (cues, errors) = parseSrt(project.subtitlesSrt)
+    val sb = StringBuilder()
+    sb.appendLine("المشروع: ${project.title}")
+    sb.appendLine("المنصة: ${project.platform} — الإخراج: $w×$h، ${project.fps} إطار/ث، " +
+        if (project.bitrateMbps == 0) "معدل بت تلقائي" else "${project.bitrateMbps} Mbps")
+    val qcChecks = qcCheckResults(project)
+    sb.appendLine("نتيجة الجودة السريعة: " +
+        "${qcScorePercent(qcChecks)}٪ " +
+        "(${qcChecks.count { it.second }}/" +
+        "${qcChecks.size} فحصًا ناجحًا)")
+    sb.appendLine("المشاهد: ${project.scenes.size} — المدة الإجمالية: " +
+        formatDuration(totalSec))
+    sb.appendLine("التوليد: ${generationProgressLabel(project.scenes)} — " +
+        generationCounts(project.scenes).entries
+            .filter { it.value > 0 }
+            .joinToString("، ") { "${genStateLabel(it.key)} ${it.value}" })
+    sb.appendLine(recipeSummaryLabel(project))
+    sb.appendLine(qualityCountsLabel(project))
+    sb.appendLine(genStatsLabel(project))
+    scenesWithQualityVerdict(project, "warn").forEach { index ->
+        sb.appendLine("• جودة مقطع: المشهد ${index + 1} " +
+            "(${project.scenes[index].title}) تحذير — " +
+            (sceneClipQuality(project.scenes[index])?.issues
+                ?.firstOrNull() ?: "راجع تفاصيل الفحص"))
+    }
+    sb.appendLine("المراجع وقفل الأسلوب: " + referenceReadinessLabel(project) +
+        if (project.styleLock.isNotBlank()) " — الأسلوب مقفل" else " — لا قفل أسلوب")
+    sb.appendLine(motionSummaryLabel38(project) +
+        "، انتقالات تلاشي: ${project.scenes.count { it.transition == "fade" }}")
+    val narrationMs = mediaDurationMs(context, project.narrationAudioUri)
+    val musicMs = mediaDurationMs(context, project.musicAudioUri)
+    sb.appendLine("الراوي: " + if (narrationMs != null) "${narrationMs / 1000}ث" else "غير مرفق/غير معروف")
+    sb.appendLine("الموسيقى: " + if (musicMs != null) "${musicMs / 1000}ث (تتكرر إن قصرت)" else "غير مرفقة/غير معروفة")
+    sb.appendLine("الترجمة: ${cues.size} سطر صالح، ${errors.size} خطأ، " +
+        "الحرق " + if (project.subtitleBurnIn) "مفعّل" else "غير مفعّل")
+    if (validation.blockers.isNotEmpty()) {
+        sb.appendLine("\nموانع تصدير:")
+        validation.blockers.forEach { sb.appendLine("• $it") }
+    }
+    if (validation.warnings.isNotEmpty()) {
+        sb.appendLine("\nتحذيرات:")
+        validation.warnings.forEach { sb.appendLine("• $it") }
+    }
+    val preflight = preflightExport(context, project)
+    sb.appendLine("فحص الجهاز: الحجم التقديري " +
+        "${formatBytes(preflight.estimatedBytes)}، الحر " +
+        "${formatBytes(preflight.availableBytes)}، المرمّز: " +
+        (preflight.encoderName ?: "غير مؤكد الدعم"))
+    preflight.notes.forEach { sb.appendLine("• $it") }
+    val integrity = projectsIntegrityProblems(serializeProjects(listOf(project)))
+    sb.appendLine("سلامة بيانات المشروع: " +
+        if (integrity.isEmpty()) "سليمة ✓" else integrity.joinToString("؛ "))
+    val missing = mediaBinEntries(project).count {
+        !uriReadable(context, it.uriString) }
+    sb.appendLine("وسائط مفقودة/غير مقروءة: $missing")
+    if (validation.blockers.isEmpty() && validation.warnings.isEmpty()) {
+        sb.appendLine("\nلا موانع ولا تحذيرات. جاهز للتصدير.")
+    }
+    return sb.toString()
+}
+
+// ---------------------------------------------------------------------------
+// Export engine (stages 4, 5, 7, 8, 9)
+// ---------------------------------------------------------------------------
+
+/**
+ * 1.1 audio fade in/out: custom BaseAudioProcessor scaling 16-bit PCM
+ * samples by fadeGain(). Non-16-bit input passes through unchanged.
+ * Note: looping music may re-apply the fade on each loop.
+ */
+@OptIn(UnstableApi::class)
+private class FadeAudioProcessor(
+    private val totalMs: Long,
+    private val fadeInMs: Long,
+    private val fadeOutMs: Long,
+    // 2.3 music intro/outro segment levels (0..1); 1 = unchanged
+    private val introGain: Float = 1f,
+    private val outroGain: Float = 1f,
+    private val curve: String = "smooth"
+) : BaseAudioProcessor() {
+    private var framesProcessed = 0L
+
+    override fun onConfigure(
+        inputAudioFormat: AudioProcessor.AudioFormat
+    ): AudioProcessor.AudioFormat = inputAudioFormat
+
+    override fun onFlush(streamMetadata: AudioProcessor.StreamMetadata) {
+        framesProcessed = 0L
+    }
+
+    override fun queueInput(inputBuffer: ByteBuffer) {
+        val format = inputAudioFormat
+        val remaining = inputBuffer.remaining()
+        val output = replaceOutputBuffer(remaining)
+        if (format.encoding != C.ENCODING_PCM_16BIT || format.sampleRate <= 0 ||
+            format.channelCount <= 0) {
+            output.put(inputBuffer)
+            output.flip()
+            return
+        }
+        inputBuffer.order(ByteOrder.nativeOrder())
+        output.order(ByteOrder.nativeOrder())
+        val frameSize = 2 * format.channelCount
+        var offset = inputBuffer.position()
+        val end = inputBuffer.limit()
+        while (offset + frameSize <= end) {
+            val positionMs = framesProcessed * 1000L / format.sampleRate
+            // Intro/outro segments span the fade lengths (or 3s when
+            // no fade is set) and blend to/from 100% (musicSegmentGain).
+            val gain = fadeGain(positionMs, totalMs, fadeInMs, fadeOutMs, curve) *
+                musicSegmentGain(positionMs, totalMs,
+                    if (fadeInMs > 0) fadeInMs else 3000L,
+                    if (fadeOutMs > 0) fadeOutMs else 3000L,
+                    introGain, outroGain)
+            for (channel in 0 until format.channelCount) {
+                val sample = inputBuffer.getShort(offset + channel * 2)
+                output.putShort((sample * gain).toInt()
+                    .coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt())
+                    .toShort())
+            }
+            offset += frameSize
+            framesProcessed++
+        }
+        inputBuffer.position(offset)
+        output.flip()
+    }
+}
+
+@OptIn(UnstableApi::class)
+private fun audioProcessorsFor(
+    volume: Float, totalMs: Long, fadeInSec: Float, fadeOutSec: Float,
+    introGain: Float = 1f, outroGain: Float = 1f,
+    curve: String = "smooth"
+): List<AudioProcessor> {
+    val processors = mutableListOf<AudioProcessor>()
+    if (volume < 0.999f || volume > 1.001f) {
+        val processor = ChannelMixingAudioProcessor()
+        processor.putChannelMixingMatrix(
+            ChannelMixingMatrix.createForConstantGain(1, 1).scaleBy(volume))
+        processor.putChannelMixingMatrix(
+            ChannelMixingMatrix.createForConstantGain(2, 2).scaleBy(volume))
+        processors += processor
+    }
+    if (fadeInSec > 0f || fadeOutSec > 0f ||
+        introGain < 0.999f || outroGain < 0.999f) {
+        processors += FadeAudioProcessor(
+            totalMs, (fadeInSec * 1000).toLong(),
+            (fadeOutSec * 1000).toLong(), introGain, outroGain, curve)
+    }
+    return processors
+}
+
+@OptIn(UnstableApi::class)
+private fun audioEffects(
+    volume: Float, totalMs: Long, fadeInSec: Float, fadeOutSec: Float,
+    introGain: Float = 1f, outroGain: Float = 1f,
+    curve: String = "smooth"
+): Effects = Effects(audioProcessorsFor(volume, totalMs, fadeInSec,
+    fadeOutSec, introGain, outroGain, curve), emptyList())
+
+/** 2.0 image focus point: gentle scale + shift so the chosen point stays
+ *  in frame when the image is cropped to the output aspect. */
+@OptIn(UnstableApi::class)
+private fun focusEffect(scene: Scene): MatrixTransformation? {
+    if (scene.focusX == 0.5f && scene.focusY == 0.5f) return null
+    val shiftX = (0.5f - scene.focusX) * 0.3f
+    val shiftY = (scene.focusY - 0.5f) * 0.3f
+    return MatrixTransformation { _ ->
+        Matrix().apply {
+            postScale(1.15f, 1.15f)
+            postTranslate(shiftX, shiftY)
+        }
+    }
+}
+
+/**
+ * Stage 5 fade transition: Media3 has no crossfade/dissolve between items,
+ * so fade is a black overlay whose alpha ramps at scene start/end
+ * (fade from/to black), via documented BitmapOverlay + OverlaySettings.
+ */
+@OptIn(UnstableApi::class)
+private class FadeOverlay(
+    private val durationMs: Long,
+    private val fadeIn: Boolean,
+    private val fadeOut: Boolean,
+    private val requestedFadeSec: Float = 0.6f
+) : BitmapOverlay() {
+    private val fadeMs: Long = transitionFadeMs(requestedFadeSec, durationMs)
+    private val invisible: OverlaySettings = StaticOverlaySettings.Builder()
+        .setAlphaScale(0f)
+        .setScale(2f, 2f)
+        .build()
+    private val black: Bitmap = Bitmap.createBitmap(2, 2, Bitmap.Config.ARGB_8888)
+        .apply { eraseColor(AndroidColor.BLACK) }
+
+    override fun getBitmap(presentationTimeUs: Long): Bitmap = black
+
+    override fun getOverlaySettings(presentationTimeUs: Long): OverlaySettings {
+        if (fadeMs <= 0L) return invisible
+        val timeMs = presentationTimeUs / 1000L
+        var alpha = 0f
+        if (fadeIn && timeMs < fadeMs) {
+            alpha = max(alpha, 1f - timeMs.toFloat() / fadeMs)
+        }
+        if (fadeOut && timeMs > durationMs - fadeMs) {
+            alpha = max(alpha, (timeMs - (durationMs - fadeMs)).toFloat() / fadeMs)
+        }
+        if (alpha <= 0.001f) return invisible
+        return StaticOverlaySettings.Builder()
+            .setAlphaScale(alpha.coerceIn(0f, 1f))
+            .setScale(2f, 2f)
+            .build()
+    }
+}
+
+/** Stage 8 subtitle burn-in: timestamp-based TextOverlay. */
+@OptIn(UnstableApi::class)
+private class SubtitleOverlay(
+    private val cues: List<SubtitleCue>,
+    private val project: VideoProject
+) : TextOverlay() {
+    override fun getText(presentationTimeUs: Long): SpannableString {
+        val cue = cueAt(cues, presentationTimeUs / 1000)
+            ?: return SpannableString("")
+        val text = SpannableString(cue.text)
+        val color = when (project.subtitleColor) {
+            "yellow" -> AndroidColor.YELLOW
+            "cyan" -> AndroidColor.CYAN
+            else -> AndroidColor.WHITE
+        }
+        text.setSpan(ForegroundColorSpan(color), 0, text.length,
+            Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+        if (project.subtitleBackground) {
+            text.setSpan(BackgroundColorSpan(AndroidColor.argb(160, 0, 0, 0)),
+                0, text.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+        return text
+    }
+
+    override fun getOverlaySettings(presentationTimeUs: Long): OverlaySettings {
+        val hasCue = cueAt(cues, presentationTimeUs / 1000) != null
+        return StaticOverlaySettings.Builder()
+            .setBackgroundFrameAnchor(0f,
+                subtitlePositionAnchorY(project.subtitlePosition))
+            .setOverlayFrameAnchor(0f, 0f)
+            .setScale(project.subtitleScale, project.subtitleScale)
+            .setAlphaScale(if (hasCue) 1f else 0f)
+            .build()
+    }
+}
+
+/** 1.1 watermark/logo overlay at a chosen corner/center. */
+@OptIn(UnstableApi::class)
+private class WatermarkOverlay(
+    private val bitmap: Bitmap,
+    private val project: VideoProject
+) : BitmapOverlay() {
+    override fun getBitmap(presentationTimeUs: Long): Bitmap = bitmap
+
+    override fun getOverlaySettings(presentationTimeUs: Long): OverlaySettings {
+        val (anchorX, anchorY) = when (project.watermarkPosition) {
+            "top_start" -> -0.82f to 0.82f
+            "top_end" -> 0.82f to 0.82f
+            "bottom_start" -> -0.82f to -0.82f
+            "center" -> 0f to 0f
+            else -> 0.82f to -0.82f // bottom_end
+        }
+        val aspect = if (bitmap.height > 0)
+            bitmap.width.toFloat() / bitmap.height else 1f
+        return StaticOverlaySettings.Builder()
+            .setBackgroundFrameAnchor(anchorX, anchorY)
+            .setOverlayFrameAnchor(anchorX, anchorY)
+            .setScale(project.watermarkScale * 2f,
+                project.watermarkScale * 2f / max(0.2f, aspect))
+            .setAlphaScale(project.watermarkOpacity.coerceIn(0f, 1f))
+            .build()
+    }
+}
+
+fun decodeWatermark(context: Context, project: VideoProject): Bitmap? {
+    // 1.2: watermark is an overlay, not full-frame art; cap decode at
+    // ~512px instead of loading the original photo into the export.
+    return decodeDownsampled(context, project.watermarkUri, 512)
+}
+
+// 1.2: reuse one encoder factory per bitrate instead of rebuilding
+// encoder settings for every export (incl. the two-version queue).
+@OptIn(UnstableApi::class)
+private object EncoderFactoryCache {
+    @Volatile var bitrateMbps: Int = -1
+    @Volatile var audioBitrateKbps: Int = -1
+    @Volatile var factory: DefaultEncoderFactory? = null
+}
+
+@OptIn(UnstableApi::class)
+private fun encoderFactoryFor(context: Context, bitrateMbps: Int,
+                              audioBitrateKbps: Int = 128):
+        DefaultEncoderFactory {
+    EncoderFactoryCache.factory?.let {
+        if (EncoderFactoryCache.bitrateMbps == bitrateMbps &&
+            EncoderFactoryCache.audioBitrateKbps == audioBitrateKbps)
+            return it
+    }
+    val builder = DefaultEncoderFactory.Builder(context.applicationContext)
+        .setEnableFallback(true)
+        // 2.4: requested AAC bitrate (encoder may adjust for quality).
+        .setRequestedAudioEncoderSettings(
+            androidx.media3.transformer.AudioEncoderSettings.Builder()
+                .setBitrate(audioBitrateKbps.coerceIn(32, 320) * 1000)
+                .build())
+    val videoSettings = VideoEncoderSettings.Builder()
+        .setiFrameIntervalSeconds(2f)
+    if (bitrateMbps > 0) {
+        videoSettings.setBitrate(bitrateMbps * 1_000_000)
+    }
+    builder.setRequestedVideoEncoderSettings(videoSettings.build())
+    val created = builder.build()
+    EncoderFactoryCache.bitrateMbps = bitrateMbps
+    EncoderFactoryCache.audioBitrateKbps = audioBitrateKbps
+    EncoderFactoryCache.factory = created
+    return created
+}
+
+@OptIn(UnstableApi::class)
+fun startLocalMp4Export(
+    context: Context,
+    project: VideoProject,
+    onStatus: (String) -> Unit,
+    onProgress: (Int) -> Unit,
+    onComplete: (String) -> Unit,
+    onFailure: (String) -> Unit
+): Transformer? {
+    return try {
+        // Export-start speedup: probe each scene's media choice and
+        // decode its motion effects in parallel (bounded by device
+        // cores) instead of sequentially on the service main thread.
+        // Submission order is preserved, so output order is unchanged.
+        val prepPool = java.util.concurrent.Executors.newFixedThreadPool(
+            boundedWorkers(Runtime.getRuntime().availableProcessors(), 8))
+        val prepared = try {
+            val futures = project.scenes.map { scene ->
+                prepPool.submit(java.util.concurrent.Callable {
+                    val choice = sceneMediaChoice(context, scene)
+                    val effects = if (choice == "image")
+                        motionEffectsForScene38(context, scene,
+                            scene.duration.coerceIn(1, 600) * 1000L)
+                    else emptyList<androidx.media3.common.Effect>()
+                    Triple(scene, choice, effects)
+                })
+            }
+            futures.map { it.get() }
+        } finally {
+            prepPool.shutdown()
+        }
+        val usableScenes = prepared.mapNotNull { (scene, choice, effects) ->
+            choice?.let { Triple(scene, it, effects) }
+        }
+        if (usableScenes.isEmpty()) {
+            onFailure("أرفق صورة أو فيديو قابلًا للقراءة واحدًا على الأقل.")
+            return null
+        }
+        val totalDurationMs = usableScenes.sumOf { (scene, _, _) ->
+            scene.duration.coerceIn(1, 600) * 1000L
+        }
+
+        val videoItems = usableScenes.mapIndexed { index, (scene, choice, preMotion) ->
+            val durationMs = scene.duration.coerceIn(1, 600) * 1000L
+            val item = if (choice == "video") {
+                // 2.0: real trim — start offset + scene duration window.
+                val trimStartMs = (scene.trimStartSec * 1000).toLong()
+                    .coerceAtLeast(0L)
+                MediaItem.Builder()
+                    .setUri(Uri.parse(scene.videoUri))
+                    .setClippingConfiguration(
+                        MediaItem.ClippingConfiguration.Builder()
+                            .setStartPositionMs(trimStartMs)
+                            .setEndPositionMs(trimStartMs + durationMs).build())
+                    .build()
+            } else {
+                MediaItem.Builder()
+                    .setUri(Uri.parse(scene.imageUri))
+                    .setImageDurationMs(durationMs)
+                    .build()
+            }
+            val videoEffects = mutableListOf<androidx.media3.common.Effect>()
+            if (kotlin.math.abs(scene.brightness) > 0.005f) {
+                videoEffects += Brightness(scene.brightness.coerceIn(-1f, 1f))
+            }
+            if (kotlin.math.abs(scene.contrast - 1f) > 0.005f) {
+                videoEffects += Contrast(
+                    (scene.contrast - 1f).coerceIn(-1f, 1f))
+            }
+            if (kotlin.math.abs(scene.saturation - 1f) > 0.005f) {
+                videoEffects += HslAdjustment.Builder()
+                    .adjustSaturation(((scene.saturation - 1f) * 100f)
+                        .coerceIn(-100f, 100f))
+                    .build()
+            }
+            if (choice == "image") {
+                focusEffect(scene)?.let { videoEffects += it }
+                videoEffects += preMotion
+            }
+            val fadeIn = scene.transition == "fade"
+            val nextScene = usableScenes.getOrNull(index + 1)?.first
+            val fadeOut = nextScene?.transition == "fade"
+            if (fadeIn || fadeOut) {
+                videoEffects += OverlayEffect(
+                    listOf(FadeOverlay(durationMs, fadeIn, fadeOut,
+                        project.transitionDurationSec)))
+            }
+            val builder = EditedMediaItem.Builder(item)
+                .setFrameRate(project.fps.coerceIn(1, 60))
+            // 2.0: per-scene video audio — mute removes the track,
+            // volume < 100% adds a gain processor.
+            val sceneAudio = if (choice == "video" && !scene.muteVideoAudio &&
+                scene.videoVolume < 0.999f)
+                audioProcessorsFor(scene.videoVolume, durationMs, 0f, 0f)
+            else emptyList()
+            if (choice == "video" && scene.muteVideoAudio) {
+                builder.setRemoveAudio(true)
+            }
+            val needsVideo = sceneNeedsVideoEffects(scene, choice, fadeIn, fadeOut) ||
+                (choice == "image" &&
+                    (scene.focusX != 0.5f || scene.focusY != 0.5f))
+            if ((needsVideo && videoEffects.isNotEmpty()) ||
+                sceneAudio.isNotEmpty()) {
+                builder.setEffects(Effects(sceneAudio,
+                    if (needsVideo) videoEffects else emptyList()))
+            }
+            builder.build()
+        }
+
+        val sequences = mutableListOf<EditedMediaItemSequence>()
+        sequences += EditedMediaItemSequence.withVideoFrom(videoItems)
+
+        fun audioSequence(
+            uriString: String, volume: Float, offsetSec: Int, loop: Boolean,
+            fadeInSec: Float = 0f, fadeOutSec: Float = 0f,
+            trimStartSec: Float = 0f, trimEndSec: Float = 0f,
+            introGain: Float = 1f, outroGain: Float = 1f,
+            extraProcessors: List<AudioProcessor> = emptyList()
+        ): EditedMediaItemSequence {
+            val neededMs = max(1000L, totalDurationMs - offsetSec * 1000L)
+            // 2.3 music trim / 2.4 narration silence trim window.
+            val trimStartMs = (trimStartSec.coerceAtLeast(0f) * 1000).toLong()
+            val trimWindowMs = if (trimEndSec > trimStartSec)
+                ((trimEndSec - trimStartSec) * 1000).toLong() else neededMs
+            val clipLengthMs = min(neededMs, max(1000L, trimWindowMs))
+            val item = MediaItem.Builder()
+                .setUri(Uri.parse(uriString))
+                .setClippingConfiguration(
+                    MediaItem.ClippingConfiguration.Builder()
+                        .setStartPositionMs(trimStartMs)
+                        .setEndPositionMs(trimStartMs + clipLengthMs)
+                        .build())
+                .build()
+            val editedBuilder = EditedMediaItem.Builder(item)
+            // 1.2: 100% volume + no fade = no audio processors in the chain.
+            if (audioNeedsProcessors(volume, fadeInSec, fadeOutSec) ||
+                introGain < 0.999f || outroGain < 0.999f ||
+                extraProcessors.isNotEmpty()) {
+                val base = audioProcessorsFor(volume, clipLengthMs,
+                    fadeInSec, fadeOutSec, introGain, outroGain,
+                    project.fadeCurve)
+                editedBuilder.setEffects(Effects(
+                    base + extraProcessors, emptyList()))
+            }
+            val edited = editedBuilder.build()
+            val builder = EditedMediaItemSequence.Builder(setOf(C.TRACK_TYPE_AUDIO))
+            if (offsetSec > 0) builder.addGap(offsetSec * 1_000_000L)
+            builder.addItem(edited)
+            if (loop) builder.setIsLooping(true)
+            return builder.build()
+        }
+
+        val voiceSegments = parseVoiceSegments(project.voiceSegmentsJson)
+            .filter { uriReadable(context, it.uri) }
+        val hasNarration = uriReadable(context, project.narrationAudioUri) ||
+            voiceSegments.isNotEmpty()
+        if (uriReadable(context, project.narrationAudioUri)) {
+            sequences += audioSequence(project.narrationAudioUri,
+                project.narrationVolume, project.narrationOffsetSec, loop = false,
+                fadeInSec = project.narrationFadeInSec,
+                fadeOutSec = project.narrationFadeOutSec,
+                trimStartSec = project.narrationTrimStartSec,
+                trimEndSec = project.narrationTrimEndSec,
+                extraProcessors = voiceDspProcessors(project))
+        }
+        // 3.3: merge chosen per-scene voice segments at their offsets,
+        // each with its own volume and the project voice DSP chain.
+        voiceSegments.forEach { segment ->
+            sequences += audioSequence(segment.uri, segment.volume,
+                segment.offsetSec.toInt(), loop = false,
+                extraProcessors = voiceDspProcessors(project))
+        }
+        if (uriReadable(context, project.musicAudioUri)) {
+            // Ducking approximation: steady lower music level when narration
+            // is present (true sidechain ducking is not available here).
+            val musicVolume = if (project.ducking && hasNarration)
+                project.musicVolume *
+                    duckingGain(project.duckingLevelPercent)
+                else project.musicVolume
+            sequences += audioSequence(project.musicAudioUri,
+                musicVolume, project.musicOffsetSec, loop = true,
+                fadeInSec = project.musicFadeInSec,
+                fadeOutSec = project.musicFadeOutSec,
+                trimStartSec = project.musicTrimStartSec.toFloat(),
+                trimEndSec = project.musicTrimEndSec.toFloat(),
+                introGain = project.musicIntroLevelPercent / 100f,
+                outroGain = project.musicOutroLevelPercent / 100f)
+        }
+
+        val (outWidth, outHeight) = outputSizeFor(project.platform, project.resolution)
+        val layout = when (project.frameLayout) {
+            "fit" -> Presentation.LAYOUT_SCALE_TO_FIT
+            "stretch" -> Presentation.LAYOUT_STRETCH_TO_FIT
+            else -> Presentation.LAYOUT_SCALE_TO_FIT_WITH_CROP
+        }
+        val compositionEffects = mutableListOf<androidx.media3.common.Effect>(
+            Presentation.createForWidthAndHeight(outWidth, outHeight, layout)
+        )
+        val overlays = mutableListOf<androidx.media3.effect.TextureOverlay>()
+        if (project.subtitleBurnIn) {
+            val (cues, _) = parseSrt(project.subtitlesSrt)
+            if (cues.isNotEmpty()) overlays += SubtitleOverlay(cues, project)
+        }
+        decodeWatermark(context, project)?.let { bitmap ->
+            overlays += WatermarkOverlay(bitmap, project)
+        }
+        if (overlays.isNotEmpty()) {
+            compositionEffects += OverlayEffect(overlays)
+        }
+        val composition = Composition.Builder(sequences)
+            .setEffects(Effects(emptyList(), compositionEffects))
+            .build()
+        val output = File(context.cacheDir,
+            "arabic_video_${System.currentTimeMillis()}.mp4")
+        ExportState.activeOutputPath = output.absolutePath
+        onStatus("بدأ ترميز الفيديو على الهاتف بأبعاد $outWidth×$outHeight...")
+        val handler = Handler(Looper.getMainLooper())
+        var finished = false
+        val transformerBuilder = Transformer.Builder(context)
+            .setVideoMimeType(MimeTypes.VIDEO_H264)
+            .setAudioMimeType(MimeTypes.AUDIO_AAC)
+            .experimentalSetTrimOptimizationEnabled(true)
+        transformerBuilder.setEncoderFactory(
+            encoderFactoryFor(context, project.bitrateMbps,
+                project.audioBitrateKbps))
+        val transformer = transformerBuilder
+            .addListener(object : Transformer.Listener {
+                override fun onCompleted(
+                    composition: Composition, exportResult: ExportResult) {
+                    finished = true
+                    val expectedSec = (totalDurationMs / 1000).toInt()
+                    if (!verifyOutputFile(output.absolutePath,
+                            expectedSec)) {
+                        output.delete()
+                        onFailure("اكتمل الترميز لكن ملف الإخراج " +
+                            "غير صالح؛ حُذف الملف الجزئي")
+                        return
+                    }
+                    onProgress(100)
+                    onStatus("اكتمل الترميز وتُحقق من الملف، " +
+                        "جارٍ تجهيز ملف الحفظ...")
+                    onComplete(output.absolutePath)
+                }
+                override fun onError(
+                    composition: Composition,
+                    exportResult: ExportResult,
+                    exportException: ExportException
+                ) {
+                    finished = true
+                    output.delete()
+                    onFailure(exportException.localizedMessage
+                        ?: "خطأ غير معروف أثناء الترميز")
+                }
+            })
+            .build()
+        transformer.start(composition, output.absolutePath)
+        val progressHolder = ProgressHolder()
+        var lastProgress = -1
+        val poll = object : Runnable {
+            override fun run() {
+                if (finished) return
+                try {
+                    val state = transformer.getProgress(progressHolder)
+                    var delayMs = 350L
+                    if (state == Transformer.PROGRESS_STATE_AVAILABLE) {
+                        // Fast adaptive polling for responsive export feedback
+                        if (progressHolder.progress != lastProgress) {
+                            lastProgress = progressHolder.progress
+                            onProgress(progressHolder.progress)
+                            delayMs = 150L
+                        }
+                    }
+                    if (state != Transformer.PROGRESS_STATE_NOT_STARTED) {
+                        handler.postDelayed(this, delayMs)
+                    }
+                } catch (_: Exception) {
+                    // Progress is best-effort; completion arrives via listener.
+                }
+            }
+        }
+        handler.postDelayed(poll, 200)
+        transformer
+    } catch (e: Exception) {
+        onFailure(e.localizedMessage ?: "حدث خطأ أثناء إعداد التصدير")
+        null
+    }
+}
+
+
+// ---------------------------------------------------------------------------
+// 1.1 foreground export service: export survives leaving the app screen,
+// with notification progress and a cancel action. Type mediaProcessing on
+// Android 15+ (documented for transcoding), dataSync fallback below it.
+// ---------------------------------------------------------------------------
+
+object ExportState {
+    @Volatile var running: Boolean = false
+    @Volatile var progress: Int? = null
+    @Volatile var status: String = ""
+    @Volatile var resultPath: String? = null
+    @Volatile var error: String? = null
+    @Volatile var transformer: Transformer? = null
+    @Volatile var activeOutputPath: String? = null
+    @Volatile var cancelRequested: Boolean = false
+    var previewRequested: Boolean by mutableStateOf(false)
+
+    fun reset() {
+        running = false; progress = null; status = ""
+        resultPath = null; error = null; transformer = null
+        activeOutputPath = null; cancelRequested = false
+    }
+}
+
+@OptIn(UnstableApi::class)
+class ExportService : Service() {
+    private var lastNotificationMs = 0L
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    private fun notification(progress: Int?, text: String): Notification {
+        val manager = getSystemService(NotificationManager::class.java)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            manager?.createNotificationChannel(NotificationChannel(
+                CHANNEL_ID, "تصدير الفيديو", NotificationManager.IMPORTANCE_LOW))
+        }
+        val cancelIntent = Intent(this, ExportService::class.java)
+            .setAction(ACTION_CANCEL)
+        val cancelPending = PendingIntent.getService(
+            this, 1, cancelIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val openIntent = PendingIntent.getActivity(
+            this, 2, Intent(this, MainActivity::class.java),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            Notification.Builder(this, CHANNEL_ID)
+        } else {
+            @Suppress("DEPRECATION") Notification.Builder(this)
+        }
+        builder.setContentTitle("استوديو الفيديو العربي")
+            .setContentText(text)
+            .setSmallIcon(android.R.drawable.stat_sys_download)
+            .setContentIntent(openIntent)
+            .setOngoing(true)
+            .addAction(Notification.Action.Builder(
+                android.R.drawable.ic_menu_close_clear_cancel,
+                "إلغاء التصدير", cancelPending).build())
+        if (progress != null) {
+            builder.setProgress(100, progress.coerceIn(0, 100), false)
+        } else {
+            builder.setProgress(0, 0, true)
+        }
+        return builder.build()
+    }
+
+    private fun promote(progress: Int?, text: String) {
+        val notif = runCatching { notification(progress, text) }.getOrNull() ?: return
+        runCatching {
+            when {
+                Build.VERSION.SDK_INT >= 35 -> startForeground(
+                    NOTIFICATION_ID, notif,
+                    ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROCESSING)
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q -> startForeground(
+                    NOTIFICATION_ID, notif,
+                    ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+                else -> startForeground(NOTIFICATION_ID, notif)
+            }
+        }.onFailure {
+            // Fallback for Android 14/15 background/permission restrictions
+            runCatching {
+                val manager = getSystemService(NotificationManager::class.java)
+                manager?.notify(NOTIFICATION_ID, notif)
+            }
+        }
+    }
+
+    private fun updateNotification(progress: Int?, text: String) {
+        runCatching {
+            val manager = getSystemService(NotificationManager::class.java)
+            manager?.notify(NOTIFICATION_ID, notification(progress, text))
+        }
+    }
+
+    /** Completion notification; tapping it opens the preview section. */
+    private fun postCompletionNotification() {
+        val manager = getSystemService(NotificationManager::class.java)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            manager?.createNotificationChannel(NotificationChannel(
+                COMPLETION_CHANNEL_ID, "اكتمال تصدير الفيديو",
+                NotificationManager.IMPORTANCE_DEFAULT))
+        }
+        val openIntent = PendingIntent.getActivity(
+            this, 3,
+            Intent(this, MainActivity::class.java)
+                .putExtra(MainActivity.EXTRA_OPEN_PREVIEW, true)
+                .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            Notification.Builder(this, COMPLETION_CHANNEL_ID)
+        } else {
+            @Suppress("DEPRECATION") Notification.Builder(this)
+        }
+        runCatching {
+            manager?.notify(COMPLETION_NOTIFICATION_ID, builder
+                .setContentTitle("اكتمل إنتاج الفيديو")
+                .setContentText("اضغط لمعاينة الفيديو داخل التطبيق")
+                .setSmallIcon(android.R.drawable.stat_sys_download_done)
+                .setContentIntent(openIntent)
+                .setAutoCancel(true)
+                .build())
+        }
+    }
+
+    private fun finish() {
+        runCatching { finishInternal() }
+    }
+
+    private fun finishInternal() {
+        ExportState.running = false
+        ExportState.transformer = null
+        ExportState.activeOutputPath = null
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            stopForeground(STOP_FOREGROUND_REMOVE)
+        } else {
+            @Suppress("DEPRECATION") stopForeground(true)
+        }
+        stopSelf()
+    }
+
+    private fun cancelActiveExport(reason: String) {
+        ExportState.cancelRequested = true
+        ExportState.status = reason
+        runCatching { ExportState.transformer?.cancel() }
+        ExportState.activeOutputPath?.let { partial ->
+            runCatching { File(partial).delete() }
+        }
+        ExportState.error = reason
+        finish()
+    }
+
+    override fun onTimeout(startId: Int, fgsType: Int) {
+        cancelActiveExport("انتهت المهلة المسموحة لخدمة التصدير في الخلفية؛ حاول مجددًا")
+    }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == ACTION_CANCEL) {
+            cancelActiveExport("أُلغي إنتاج الفيديو")
+            return START_NOT_STICKY
+        }
+        val projectFile = intent?.getStringExtra(EXTRA_PROJECT_FILE)
+        val project = projectFile?.let { path ->
+            runCatching {
+                parseProjects(File(path).readText(Charsets.UTF_8)).firstOrNull()
+            }.getOrNull()
+        }
+        if (project == null) {
+            ExportState.error = "تعذر قراءة بيانات المشروع للتصدير"
+            ExportState.running = false
+            stopSelf()
+            return START_NOT_STICKY
+        }
+        ExportState.reset()
+        ExportState.running = true
+        ExportState.status = "جارٍ تجهيز الفيديو..."
+        // 4.1 CRITICAL: if startForeground fails (Android 12+ FGS
+        // restrictions / type permission), the system kills the whole
+        // app seconds later unless the service stops itself now.
+        val promoted = runCatching { promote(null, ExportState.status) }
+            .isSuccess
+        if (!promoted) {
+            ExportState.error = "تعذر بدء خدمة التصدير الأمامية على " +
+                "هذا الهاتف؛ أبقِ التطبيق مفتوحًا وحاول مجددًا"
+            ExportState.running = false
+            stopSelf()
+            return START_NOT_STICKY
+        }
+        // Media caches are warmed from the editor at export start
+        // (beginExport); warming again here only contended IO with
+        // the encoder startup, so the duplicate pass was removed.
+        fun attempt(target: VideoProject, retried720: Boolean) {
+            ExportState.transformer = startLocalMp4Export(
+                applicationContext, target,
+                onStatus = { status ->
+                    ExportState.status = status
+                    updateNotification(ExportState.progress, status)
+                },
+                onProgress = { progress ->
+                    ExportState.progress = progress
+                    val now = System.currentTimeMillis()
+                    if (shouldUpdateNotification(
+                            lastNotificationMs, now, progress)) {
+                        lastNotificationMs = now
+                        updateNotification(progress,
+                            "جارٍ إنتاج الفيديو: $progress٪")
+                    }
+                },
+                onComplete = { path ->
+                    // 2.4 render cache for unchanged-input reuse.
+                    // Probing every media size must not freeze the
+                    // service main thread at completion, so the whole
+                    // finish sequence runs on a background thread.
+                    Thread {
+                        runCatching {
+                            val sizes = (target.scenes.flatMap {
+                                listOf(it.imageUri, it.videoUri) } +
+                                listOf(target.narrationAudioUri,
+                                    target.musicAudioUri)).map {
+                                if (it.isBlank()) 0L
+                                else uriSizeBytes(applicationContext, it) }
+                            RenderCacheStore(applicationContext).save(
+                                target.id,
+                                renderInputHash(project, sizes), path)
+                        }
+                        Handler(Looper.getMainLooper()).post {
+                            ExportState.resultPath = path
+                            ExportState.progress = 100
+                            finish()
+                            runCatching { postCompletionNotification() }
+                        }
+                    }.start()
+                },
+                onFailure = { message ->
+                    // 2.4: one automatic 720p retry on encoder failure
+                    // (never after a user cancel).
+                    if (!retried720 && !ExportState.cancelRequested &&
+                        target.resolution == "1080") {
+                        ExportState.status =
+                            "فشل الترميز بدقة 1080p؛ إعادة محاولة " +
+                                "تلقائية بدقة 720p..."
+                        ExportState.progress = null
+                        updateNotification(null, ExportState.status)
+                        attempt(target.copy(resolution = "720"), true)
+                    } else {
+                        ExportState.error = message
+                        finish()
+                    }
+                }
+            )
+            if (ExportState.transformer == null &&
+                ExportState.error != null) {
+                finish()
+            }
+        }
+        // 5.1 speed: unchanged inputs reuse the last render instantly —
+        // no re-encode. Hash/sizes on a background thread (never block
+        // the main thread); a miss falls through to the normal encode.
+        Thread {
+            val cacheHit = runCatching {
+                val sizes = (project.scenes.flatMap {
+                    listOf(it.imageUri, it.videoUri) } +
+                    listOf(project.narrationAudioUri,
+                        project.musicAudioUri))
+                    .map { if (it.isBlank()) 0L
+                        else uriSizeBytes(applicationContext, it) }
+                val store = RenderCacheStore(applicationContext)
+                if (store.lastHash(project.id) ==
+                    renderInputHash(project, sizes))
+                    store.lastPath(project.id)?.takeIf {
+                        java.io.File(it).exists() &&
+                            java.io.File(it).length() > 10_000L }
+                else null
+            }.getOrNull()
+            Handler(Looper.getMainLooper()).post {
+                if (ExportState.cancelRequested) {
+                    finish()
+                } else if (cacheHit != null) {
+                    ExportState.status = "لم تتغير المدخلات — أُعيد " +
+                        "استخدام الإنتاج الجاهز دون ترميز"
+                    ExportState.resultPath = cacheHit
+                    ExportState.progress = 100
+                    finish()
+                    runCatching { postCompletionNotification() }
+                } else {
+                    runCatching { attempt(project, retried720 = false) }
+                        .onFailure {
+                            ExportState.error =
+                                "تعذر بدء إنتاج الفيديو: " +
+                                (it.localizedMessage ?: "خطأ غير معروف")
+                            runCatching { finish() }
+                        }
+                }
+            }
+        }.start()
+        return START_NOT_STICKY
+    }
+
+    companion object {
+        const val ACTION_CANCEL = "com.arabicvideostudio.app.CANCEL_EXPORT"
+        const val EXTRA_PROJECT_FILE = "project_file"
+        private const val CHANNEL_ID = "video_export"
+        private const val COMPLETION_CHANNEL_ID = "video_export_done"
+        private const val NOTIFICATION_ID = 1001
+        private const val COMPLETION_NOTIFICATION_ID = 1002
+    }
+}
