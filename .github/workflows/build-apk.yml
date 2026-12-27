@@ -14,6 +14,9 @@ concurrency:
   group: android-apk-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  GRADLE_OPTS: -Djava.awt.headless=true
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -30,27 +33,30 @@ jobs:
 
       - name: Ensure Android SDK 35 is available
         run: |
-          if [ -n "${ANDROID_HOME:-}" ] && [ -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
-            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
-            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0" > /dev/null || true
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          if [ -n "$SDK" ] && [ -x "$SDK/cmdline-tools/latest/bin/sdkmanager" ]; then
+            yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+            "$SDK/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0" > /dev/null || true
           fi
 
-      - name: Verify required assets and restore debug keystore
+      - name: Verify UTF-8 asset sources and restore debug keystore
         run: |
           set -euo pipefail
-          test -f app/icon/app-icon-source.jpg.b64 || { echo "::error::Missing app/icon/app-icon-source.jpg.b64"; exit 1; }
-          for f in cairo.ttf tajawal.ttf amiri.ttf; do
-            test -s "app/src/main/res/font/$f" || { echo "::error::Missing font asset app/src/main/res/font/$f (ensure binary files are pushed via git)"; exit 1; }
+          test -s app/icon/app-icon-source.jpg.b64 || { echo "::error::Missing app/icon/app-icon-source.jpg.b64"; exit 1; }
+          for f in cairo.ttf.b64 tajawal.ttf.b64 amiri.ttf.b64; do
+            test -s "app/fonts/$f" || { echo "::error::Missing font source app/fonts/$f"; exit 1; }
           done
           if [ ! -s debug.keystore ]; then
             if [ -s debug.keystore.base64 ]; then
-              base64 -d debug.keystore.base64 > debug.keystore
+              tr -d '\r\n\t ' < debug.keystore.base64 | base64 -d > debug.keystore
               echo "Restored debug.keystore from debug.keystore.base64"
             else
               echo "::error::Neither debug.keystore nor debug.keystore.base64 found"
               exit 1
             fi
           fi
+          keytool -list -keystore debug.keystore -storepass android -alias androiddebugkey > /dev/null
+          echo "Verified debug.keystore successfully"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -74,7 +80,7 @@ jobs:
           PY
 
       - name: Run Android Lint
-        run: gradle lintDebug --no-daemon
+        run: gradle lintDebug --no-daemon --stacktrace
 
       - name: Build Debug APK
         run: gradle assembleDebug --no-daemon --stacktrace
@@ -84,7 +90,8 @@ jobs:
           set -euo pipefail
           APK="app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK" || { echo "::error::APK was not generated"; exit 1; }
-          BT=$(ls -d "${ANDROID_HOME}/build-tools/"* | sort -V | tail -n 1)
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          BT=$(ls -d "$SDK/build-tools/"* | sort -V | tail -n 1)
           echo "Using build-tools: $BT"
           "$BT/apksigner" verify --verbose "$APK"
           BADGING=$("$BT/aapt" dump badging "$APK")

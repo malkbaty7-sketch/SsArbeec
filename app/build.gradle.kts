@@ -68,7 +68,11 @@ android {
     // accepts UTF-8 text only, so binary PNGs cannot be committed).
     sourceSets {
         getByName("main") {
-            res.srcDirs("src/main/res", "build/generated/res/launcherIcons")
+            res.srcDirs(
+                "src/main/res",
+                "build/generated/res/launcherIcons",
+                "build/generated/res/studioFonts"
+            )
         }
     }
 }
@@ -128,9 +132,29 @@ val generateLauncherIcons by tasks.registering {
         }
     }
 }
+// Generate bundled font TTFs from UTF-8 Base64 sources in app/fonts
+// so text-only GitHub connectors never drop or corrupt font binaries.
+val studioFontsDir = layout.projectDirectory.dir("fonts")
+val generatedFontsRes = layout.buildDirectory.dir("generated/res/studioFonts")
+val generateStudioFonts by tasks.registering {
+    inputs.dir(studioFontsDir)
+    outputs.dir(generatedFontsRes)
+    doLast {
+        val outDir = File(generatedFontsRes.get().asFile, "font")
+        outDir.mkdirs()
+        for (name in listOf("cairo.ttf", "tajawal.ttf", "amiri.ttf")) {
+            val src = File(studioFontsDir.asFile, "$name.b64")
+            check(src.exists()) { "Missing font base64 source: ${src.path}" }
+            val bytes = Base64.getMimeDecoder().decode(src.readText(Charsets.UTF_8))
+            check(bytes.size > 1000) { "Decoded font too small: $name (${bytes.size} bytes)" }
+            File(outDir, name).writeBytes(bytes)
+        }
+    }
+}
 tasks.configureEach {
     if (name == "preBuild" || name.contains("Resources")) {
         dependsOn(generateLauncherIcons)
+        dependsOn(generateStudioFonts)
     }
 }
 
